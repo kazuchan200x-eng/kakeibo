@@ -79,6 +79,7 @@ body[data-dev="touch"] .pc { display: none !important; }
 .chip {
   display: inline-block; border: 1px solid var(--line-strong); border-radius: 12px;
   padding: 0 8px; font-size: 12px; line-height: 1.7; background: var(--surface); white-space: nowrap;
+  max-width: none; overflow: visible; /* アプリ本体の .chip の幅の制限を外す（途中で切れないように） */
 }
 .chip i { font-style: normal; background: var(--accent); color: #fff; border-radius: 8px; padding: 0 6px; margin-right: 4px; }
 .chip.round { border-radius: 50%; width: 26px; height: 26px; padding: 0; text-align: center; background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; line-height: 24px; }
