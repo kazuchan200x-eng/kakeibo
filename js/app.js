@@ -1,4 +1,4 @@
-// ささおけの家計簿 Web — 入力画面の試作
+// ささおけの家計簿 Web — 入力画面と全体の操作
 'use strict';
 
 (() => {
@@ -238,6 +238,9 @@
   function renderSettings() {
     $('#who-buttons').innerHTML = PEOPLE.map((p) =>
       `<button type="button" class="btn ${p === me() ? 'primary' : ''}" data-who="${esc(p)}">${esc(p)}</button>`).join('');
+    const ns = Store.sampleCount();
+    $('#btn-clear-sample').hidden = !ns;
+    $('#btn-clear-sample').textContent = `見本の明細を消す（${ns}件）`;
     renderSyncInfo();
     if (typeof PWA !== 'undefined') PWA.renderInstall();
   }
@@ -758,7 +761,12 @@
       modal(`<p>この端末の記入者を「${esc(b.dataset.who)}」に変えますか？</p>`, [{ label: '変える', value: true }, { label: 'やめる', value: false }])
         .then((ok) => { if (ok) { Store.setRecorder(b.dataset.who); clearEntry(); render(); toast(`記入者を「${b.dataset.who}」にしました`); } });
     });
-    $('#btn-sample').addEventListener('click', () => { addSample(); toast('見本の明細を入れました'); showScreen('input'); });
+    // 試作のころに入れた見本の明細が残っている端末だけに出る
+    $('#btn-clear-sample').addEventListener('click', () => {
+      const n = Store.sampleCount();
+      modal(`<p>試作のころに入れた見本の明細 ${n}件 を消します。自分で入れた明細は消えません。</p>`, [{ label: '消す', value: true, cls: 'danger' }, { label: 'やめる', value: false }])
+        .then((ok) => { if (ok) { Store.removeSamples(); S.undo = []; render(); toast('見本の明細を消しました'); } });
+    });
     $('#btn-clear').addEventListener('click', () => {
       const n = Store.pendingCount();
       const msg = Sync.configured()
@@ -835,30 +843,6 @@
       if (S.screen === 'report') ReportScreen.refresh();
       if (e.detail && e.detail.txs) toast(`ほかの端末の変更を ${e.detail.txs}件 受け取りました`);
     });
-  }
-
-  // ───────── 見本の明細 ─────────
-  function addSample() {
-    const ym = monthOf(todayYmd()), prev = addMonths(ym, -1);
-    const today = new Date().getDate();
-    // [月, 日, 記入者, 分類番号, 内訳番号, 金額, 備考]
-    const list = [
-      [prev, 1, '和', 1, 1, 30000, 'ATM'], [prev, 2, '和', 2, 1, 2480, 'スーパー'], [prev, 5, '和', 2, 2, 1200, 'ランチ'],
-      [prev, 8, '和', 6, 2, 5200, ''], [prev, 12, '和', 7, 6, 10000, ''], [prev, 20, '和', 3, 1, 860, '洗剤'],
-      [prev, 1, '智', 1, 1, 20000, ''], [prev, 3, '智', 2, 1, 3150, ''], [prev, 15, '智', 4, 3, 4400, 'カット'],
-      [prev, 22, '智', 9, 1, 2800, '近江町市場'], [prev, 25, '智', 0, 2, 5000, '立替（あとで精算）'],
-      [ym, 1, '和', 1, 1, 30000, 'ATM'], [ym, 2, '和', 2, 1, 1980, 'スーパー'], [ym, 4, '和', 5, 4, 8800, ''],
-      [ym, 6, '和', 2, 2, 950, '昼'], [ym, 10, '和', 6, 3, 600, ''], [ym, 15, '和', 7, 3, 1650, '文庫本'],
-      [ym, 1, '智', 1, 1, 20000, ''], [ym, 3, '智', 2, 1, 2760, ''], [ym, 7, '智', 3, 3, 3980, '靴下'],
-      [ym, 12, '智', 7, 7, 10000, ''], [ym, 16, '智', 0, 2, 3000, '立替'],
-    ];
-    list.forEach(([m, d, who, cno, ino, amount, memo], k) => {
-      if (m === ym && d > today) return;
-      // 初期設定の ID で引く（名前や番号を変えても見本が入るように）
-      const c = { id: 'c' + cno }, i = { id: `c${cno}-${ino}` };
-      Store.add({ date: `${m}-${pad(d)}`, categoryId: c.id, itemId: i.id, amount, memo, source: 'sample', createdAt: new Date(Date.now() + k).toISOString() }, who);
-    });
-    render();
   }
 
   // ───────── はじめに ─────────

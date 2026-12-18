@@ -1,4 +1,4 @@
-/* ささおけの家計簿 Web — 試作 */
+/* ささおけの家計簿 Web */
 :root {
   --bg: #f4f5f7;
   --surface: #ffffff;
@@ -72,10 +72,6 @@ kbd {
   border-bottom: 1px solid var(--line);
 }
 .brand { font-weight: 700; font-size: 16px; white-space: nowrap; }
-.proto {
-  font-size: 11px; font-weight: 600; color: #8a5a00; background: var(--warn-soft);
-  padding: 1px 6px; border-radius: 10px; vertical-align: 2px;
-}
 .screen-name { font-size: 14px; color: var(--muted); }
 .topbar-right { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 13px; }
 .who { font-weight: 600; }

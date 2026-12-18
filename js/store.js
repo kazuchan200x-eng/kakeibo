@@ -125,6 +125,13 @@ const Store = (() => {
       return s;
     },
 
+    /** 試作のころの見本の明細（同期しない）の件数と、その削除 */
+    sampleCount() { return txs.filter((t) => t.source === 'sample').length; },
+    removeSamples() {
+      txs = txs.filter((t) => t.source !== 'sample');
+      saveTx();
+    },
+
     // ───────── 同期 ─────────
     pendingCount() { return pending.size; },
 

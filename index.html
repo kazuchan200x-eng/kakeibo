@@ -16,7 +16,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">ささおけの家計簿 <span class="proto">試作</span></div>
+    <div class="brand">ささおけの家計簿</div>
     <span class="screen-name" id="screen-name">入力</span>
     <div class="topbar-right">
       <span class="who" id="who"></span>
@@ -120,7 +120,7 @@
         <h3>この端末で入力する人</h3>
         <div class="who-buttons" id="who-buttons"></div>
         <h3>同期（Google スプレッドシート）</h3>
-        <p class="muted">設定のしかたは「資料/同期の設定手順.md」にあります。家族の端末すべてに、同じ URL と合言葉を入れます。</p>
+        <p class="muted">家族の端末すべてに、同じ URL と合言葉を入れます。</p>
         <div class="form-grid">
           <label for="sync-url">GAS の URL</label>
           <input id="sync-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
@@ -139,10 +139,10 @@
         <h3>ホーム画面に追加</h3>
         <div id="install-info"></div>
 
-        <h3>試作用のデータ</h3>
-        <p>2人分の明細の見本を入れると、「家族全体」の表示も試せます。見本の明細はスプレッドシートには送りません。</p>
+        <h3>この端末のデータ</h3>
+        <p class="muted">同期していれば、消してもスプレッドシートから受け取り直せます。</p>
         <div class="row-buttons">
-          <button type="button" class="btn" id="btn-sample">見本の明細を入れる</button>
+          <button type="button" class="btn" id="btn-clear-sample" hidden></button>
           <button type="button" class="btn danger" id="btn-clear">この端末の明細をすべて消す</button>
         </div>
       </div>
