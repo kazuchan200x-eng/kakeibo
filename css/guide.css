@@ -1,0 +1,125 @@
+/* 操作ガイド（guide.html） */
+body.guide-page { display: block; height: auto; min-height: 100dvh; line-height: 1.75; }
+
+/* 端末で出し分け */
+body[data-dev="pc"] .touch { display: none !important; }
+body[data-dev="touch"] .pc { display: none !important; }
+
+.g-top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.g-back { color: var(--accent); text-decoration: none; font-weight: 600; padding: 4px 2px; }
+.g-title { color: var(--muted); font-size: 14px; }
+
+.g-main { max-width: 820px; margin: 0 auto; padding: 18px 16px 60px; padding-bottom: max(60px, env(safe-area-inset-bottom)); }
+
+.g-hero { background: var(--accent-soft); border-radius: 14px; padding: 20px 22px; margin-bottom: 14px; }
+.g-hero h1 { margin: 0 0 6px; font-size: 22px; color: var(--accent); }
+.g-hero p { margin: 0 0 12px; }
+.g-device { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; }
+.g-device button {
+  border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
+  border-radius: 20px; padding: 4px 14px; min-height: 34px;
+}
+.g-device button.on { background: var(--accent); color: #fff; font-weight: 600; }
+
+.g-toc {
+  display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 18px;
+}
+.g-toc a {
+  text-decoration: none; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 18px; padding: 4px 12px; font-size: 14px;
+}
+.g-toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+.g-sec {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 22px 20px; margin-bottom: 16px; scroll-margin-top: 64px;
+}
+.g-sec h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 19px; }
+.g-sec h2 .num {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: 15px; flex: none;
+}
+.g-sec h3 { font-size: 16px; margin: 18px 0 6px; }
+.g-sec p { margin: 6px 0; }
+
+.g-steps { margin: 6px 0 10px; padding-left: 0; list-style: none; counter-reset: st; }
+.g-steps > li {
+  position: relative; padding: 8px 0 8px 40px; border-bottom: 1px dashed var(--line); counter-increment: st;
+}
+.g-steps > li:last-child { border-bottom: 0; }
+.g-steps > li::before {
+  content: counter(st); position: absolute; left: 4px; top: 9px;
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--accent);
+  color: var(--accent); font-weight: 700; font-size: 13px; display: grid; place-items: center;
+}
+.g-tips { margin: 8px 0; padding-left: 1.2em; }
+.g-tips li { margin: 3px 0; }
+
+.note { color: var(--muted); font-size: 13px; }
+
+.g-box { border-radius: 10px; padding: 12px 16px; margin: 12px 0 4px; background: #f1f5ff; border: 1px solid #d6e2ff; }
+.g-box.ok { background: var(--accent-soft); border-color: #bfe3dc; }
+.g-box.warn { background: var(--warn-soft); border-color: #f1dfa6; }
+
+.g-example { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 8px 0 10px; background: #fafbfc; }
+.ex-title { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.ex-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ex-keys span { color: var(--muted); }
+
+.guide-page kbd { font-size: 12px; padding: 1px 6px; }
+.guide-page code {
+  font: 13px ui-monospace, Consolas, monospace; background: #eef0f3; border-radius: 4px; padding: 1px 6px;
+}
+
+.chip {
+  display: inline-block; border: 1px solid var(--line-strong); border-radius: 12px;
+  padding: 0 8px; font-size: 12px; line-height: 1.7; background: var(--surface); white-space: nowrap;
+}
+.chip i { font-style: normal; background: var(--accent); color: #fff; border-radius: 8px; padding: 0 6px; margin-right: 4px; }
+.chip.round { border-radius: 50%; width: 26px; height: 26px; padding: 0; text-align: center; background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; line-height: 24px; }
+.chip.ok { color: var(--accent); }
+.chip.run { color: #8a5a00; }
+.chip.warn { color: #8a5a00; background: var(--warn-soft); }
+.chip.err { color: var(--neg); background: #fdecec; }
+
+.g-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+.g-table th, .g-table td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+.g-table th { width: 32%; font-weight: 600; white-space: nowrap; }
+.g-table.keys td:first-child { width: 38%; white-space: nowrap; }
+.g-table th.sub { background: #f6f7f9; color: var(--muted); font-size: 13px; width: auto; }
+
+.g-faq dt { font-weight: 700; margin-top: 12px; }
+.g-faq dt::before { content: "Q. "; color: var(--accent); }
+.g-faq dd { margin: 2px 0 0 1.6em; }
+
+/* 画面の見取り図 */
+.g-figure { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 6px; }
+.g-mock { border: 2px solid var(--line-strong); border-radius: 10px; overflow: hidden; font-size: 12px; background: var(--bg); }
+.mk-top, .mk-bottom { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; background: var(--surface); flex-wrap: wrap; }
+.mk-top { border-bottom: 1px solid var(--line); }
+.mk-bottom { border-top: 1px solid var(--line); color: var(--muted); }
+.mk-row { margin: 6px 8px; padding: 6px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.mk-bal { display: flex; justify-content: space-between; }
+.mk-entry { border: 2px solid var(--accent); color: var(--accent); }
+.mk-list { color: var(--muted); }
+.mk-toggle { border: 1px solid var(--line-strong); border-radius: 10px; padding: 0 6px 0 0; color: var(--text); }
+.mk-toggle i { font-style: normal; background: var(--accent); color: #fff; border-radius: 9px 0 0 9px; padding: 0 6px; margin-right: 6px; }
+.g-notes { margin: 0; padding-left: 1.2em; font-size: 14px; }
+.g-notes li { margin: 4px 0; }
+
+.g-end { text-align: center; margin-top: 24px; }
+.g-end .btn { text-decoration: none; display: inline-block; }
+
+@media (max-width: 767px) {
+  .g-main { padding: 12px 10px 48px; }
+  .g-hero { padding: 16px; }
+  .g-hero h1 { font-size: 19px; }
+  .g-sec { padding: 14px 14px 16px; }
+  .g-figure { grid-template-columns: 1fr; }
+  .g-table th { width: auto; white-space: normal; }
+}

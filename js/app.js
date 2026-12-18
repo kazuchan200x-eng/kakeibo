@@ -688,6 +688,12 @@
   }
 
   // ───────── 画面の切替・全体のキー ─────────
+  /** 使い方を開く（分類設定に保存していない変更があれば先に聞く） */
+  async function openGuide() {
+    if (S.screen === 'master' && !(await MasterScreen.confirmLeave())) return;
+    location.href = 'guide.html';
+  }
+
   async function showScreen(name) {
     if (S.screen === name) { if (name === 'input') focusHome(); return; }
     if (S.screen === 'master' && !(await MasterScreen.confirmLeave())) return;
@@ -727,6 +733,7 @@
 
       const alt = e.altKey && !e.ctrlKey && !e.metaKey ? digitOf(e) : null;
       const go = (fn) => { e.preventDefault(); fn(); };
+      if (e.key === 'F1') return go(openGuide);
       if (e.key === 'F2' || alt === 1) return go(() => showScreen('input'));
       if (e.key === 'F3' || alt === 2) return go(() => setView(S.view === 'me' ? 'family' : 'me'));
       if (e.key === 'F4' || alt === 3) return go(() => showScreen('report'));
@@ -781,6 +788,7 @@
     });
 
     bindSyncSettings();
+    $('#help-btn').addEventListener('click', (e) => { e.preventDefault(); openGuide(); });
   }
 
   // ───────── 同期の設定（設定画面） ─────────
@@ -862,6 +870,7 @@
       const who = await askRecorder();
       Store.setRecorder(who);
       render();
+      toast('使い方は右上の ？ から見られます');
     }
     focusHome();
     Sync.start();

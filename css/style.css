@@ -85,6 +85,16 @@ kbd {
 .sync.warn { color: #8a5a00; background: var(--warn-soft); }
 .sync.err { color: var(--neg); background: #fdecec; }
 
+/* 使い方（？） */
+.help-btn {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;
+  background: var(--surface); flex: none;
+}
+.help-btn:hover { background: var(--accent); color: #fff; }
+.help-link { margin: 0 0 6px; }
+.help-link a { color: var(--accent); font-weight: 600; text-decoration: none; margin-right: 6px; }
+
 /* 設定画面の同期 */
 .form-grid { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; align-items: center; margin: 10px 0 12px; max-width: 640px; }
 .form-grid label { font-size: 14px; color: var(--muted); }

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>使い方 — ささおけの家計簿</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/guide.css">
+</head>
+<body class="guide-page">
+  <header class="g-top">
+    <a class="g-back" href="./" id="g-back">← 家計簿に戻る</a>
+    <span class="g-title">使い方</span>
+  </header>
+
+  <main class="g-main">
+    <section class="g-hero">
+      <h1>ささおけの家計簿の使い方</h1>
+      <p>財布のお金の出入りを、その場でさっと付けるための家計簿です。<br>ゆっくり読まなくても大丈夫。<b>まずは「1. はじめに」と「2. 付ける」</b>だけで使えます。</p>
+      <div class="g-device" role="group" aria-label="説明する端末">
+        <span>説明する端末：</span>
+        <button type="button" data-dev="pc">パソコン</button>
+        <button type="button" data-dev="touch">iPhone・iPad</button>
+      </div>
+    </section>
+
+    <nav class="g-toc" aria-label="目次">
+      <a href="#start">1. はじめに</a>
+      <a href="#entry">2. 付ける</a>
+      <a href="#fix">3. 直す・消す</a>
+      <a href="#family">4. 家族全体を見る</a>
+      <a href="#report">5. 集計する</a>
+      <a href="#master">6. 分類と内訳を変える</a>
+      <a href="#sync">7. 同期とオフライン</a>
+      <a href="#trouble">8. 困ったとき</a>
+      <a href="#keys" class="pc">キーの一覧</a>
+    </nav>
+
+    <!-- 1 -->
+    <section class="g-sec" id="start">
+      <h2><span class="num">1</span>はじめに</h2>
+      <h3>最初に1回だけ</h3>
+      <ol class="g-steps">
+        <li><b>入力する人を選ぶ</b><br>はじめて開くと「この端末で入力する人」を聞かれます。自分の名前（和 / 智）を押してください。あとから「設定」で変えられます。</li>
+        <li><b>同期を設定する</b><br>「設定」の「同期」に、家族共通の <b>URL</b> と <b>合言葉</b> を入れて「保存して接続を確かめる」を押します。右上が <span class="chip ok">✓ 同期済</span> になれば完了です。</li>
+        <li class="touch"><b>ホーム画面に追加する（iPhone・iPad）</b><br>Safari の下にある共有ボタン（□に↑）→「ホーム画面に追加」。次からはホーム画面の「家計簿」から開きます。<br><span class="note">Safari で開いたページとホーム画面のアプリは、データの置き場所が別です。同期の設定は、ホーム画面から開いた方で行ってください。</span></li>
+      </ol>
+
+      <h3>画面のつくり</h3>
+      <div class="g-figure">
+        <div class="g-mock">
+          <div class="mk-top"><b>ささおけの家計簿</b><span>記入者: 和　<span class="chip ok">✓ 同期済</span>　<span class="chip">？</span></span></div>
+          <div class="mk-row mk-bal">◀ 2026年12月 ▶<span>財布の残高 <b>23,930円</b></span></div>
+          <div class="mk-row mk-entry pc">日付｜分類｜内訳｜金額｜備考　← ここに入力</div>
+          <div class="mk-row mk-list">明細の一覧（新しい順）</div>
+          <div class="mk-row mk-list">…</div>
+          <div class="mk-bottom"><span class="mk-toggle"><i>自分</i>家族全体</span><span class="pc">F2 入力　F4 集計　F8 分類　F9 設定</span><span class="touch">入力　集計　分類　設定</span></div>
+        </div>
+        <ul class="g-notes">
+          <li><b>右上</b>：記入者、同期のようす、<b>？</b>（この使い方）</li>
+          <li><b>上</b>：月と、財布の残高（自分の財布の残り）</li>
+          <li><b>まん中</b>：その月の明細。新しいものが上です</li>
+          <li><b>下</b>：「自分 / 家族全体」の切替と、画面の切替</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="g-sec" id="entry">
+      <h2><span class="num">2</span>付ける</h2>
+      <p>1件の明細は <b>日付・分類・内訳・金額・備考</b> の5つです（記入者は自動で入ります）。<br>分類と内訳には番号が付いているので、<b>番号を覚えると速く</b>付けられます。</p>
+
+      <div class="pc">
+        <h3>パソコン：キーボードだけで付ける</h3>
+        <p>入力画面を開くと、一番上の入力行の「日付」にカーソルがあります。</p>
+        <ol class="g-steps">
+          <li><b>日付</b>：今日でよければそのまま <kbd>Enter</kbd>。<br>変えるときは <code>17</code>（17日）、<code>1217</code>（12月17日）のように数字を入れます。<kbd>+</kbd> <kbd>-</kbd> で1日ずつ動きます。</li>
+          <li><b>分類</b>：番号のキーを <b>1回</b> 押すだけ（例 <kbd>2</kbd> → 食費）。押すと自動で次の「内訳」へ進みます。<br>番号がわからないときは、一覧が出ているのでそれを見て押してください。</li>
+          <li><b>内訳</b>：同じように番号を1回（例 <kbd>1</kbd> → 食材）。自動で「金額」へ進みます。</li>
+          <li><b>金額</b>：数字を入れて <kbd>Enter</kbd>。収入か支出かは、分類で自動的に決まります。</li>
+          <li><b>備考</b>：メモがあれば入れて（なくても可）<kbd>Enter</kbd>。これで<b>確定</b>です。</li>
+        </ol>
+        <div class="g-example">
+          <div class="ex-title">例：今日スーパーで 1,280円</div>
+          <div class="ex-keys"><kbd>Enter</kbd><span>→</span><kbd>2</kbd><span>→</span><kbd>1</kbd><span>→</span><code>1280</code><kbd>Enter</kbd><span>→</span><code>スーパー</code><kbd>Enter</kbd></div>
+        </div>
+        <ul class="g-tips">
+          <li>前の欄に戻る：<kbd>Shift</kbd>+<kbd>Tab</kbd>　次の欄：<kbd>Tab</kbd></li>
+          <li>入力をやめる：<kbd>Esc</kbd></li>
+          <li>前の月・次の月：<kbd>PageUp</kbd> / <kbd>PageDown</kbd></li>
+          <li>確定したあとは、続けて次の明細を付けられます（日付はそのまま残ります）。</li>
+        </ul>
+      </div>
+
+      <div class="touch">
+        <h3>iPhone・iPad：タップで付ける</h3>
+        <ol class="g-steps">
+          <li>右下の <span class="chip round">＋</span> を押します。</li>
+          <li><b>分類</b>を押します（例：2 食費）。</li>
+          <li><b>内訳</b>を押します（例：1 食材）。</li>
+          <li>数字のボタンで<b>金額</b>を入れます。備考は必要なときだけ。</li>
+          <li><b>「保存」</b>を押して完了。</li>
+        </ol>
+        <ul class="g-tips">
+          <li>日付を変えるときは、上の日付を押してカレンダーから選びます。</li>
+          <li>選んだ分類や内訳を変えたいときは、上の「分類」「内訳」の札を押すと選び直せます。</li>
+          <li>やめるときは、上の「閉じる」を押します。</li>
+          <li>月を変えるときは、上の ◀ ▶ を押します。</li>
+        </ul>
+      </div>
+
+      <div class="g-box">
+        <b>「対象外」ってなに？</b><br>
+        「0 その他 › 対象外」のように <span class="tag">対象外</span> の付いた内訳は、財布の残高には入りますが、<b>集計には数えません</b>。立替えなど、家計の支出として数えたくないお金に使います。
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="g-sec" id="fix">
+      <h2><span class="num">3</span>直す・消す</h2>
+      <div class="pc">
+        <ol class="g-steps">
+          <li>入力行で <kbd>↓</kbd> を押すと、一覧の行を選べるようになります。<kbd>↑</kbd> <kbd>↓</kbd> で直したい行へ。</li>
+          <li><kbd>Enter</kbd>：その行を入力行に呼び出して<b>直す</b>。直したら最後に <kbd>Enter</kbd> で確定。</li>
+          <li><kbd>Delete</kbd>：その行を<b>消す</b>（確認が出ます）。</li>
+        </ol>
+        <p>一番上の行で <kbd>↑</kbd> を押すと、入力行に戻ります。マウスで行を押しても選べます。</p>
+      </div>
+      <div class="touch">
+        <ol class="g-steps">
+          <li>直したい明細を<b>押す</b>と「明細を修正」が開きます。</li>
+          <li>直して<b>「修正を保存」</b>。消すときは<b>「削除」</b>（確認が出ます）。</li>
+        </ol>
+      </div>
+      <div class="g-box ok">
+        <b>まちがえても大丈夫</b><br>
+        <span class="touch">保存した・直した・消したあと、下に出る<b>「元に戻す」</b>を押すと、ひとつ前に戻せます。</span><span class="pc"><kbd>Ctrl</kbd>+<kbd>Z</kbd> を押すと、付けた・直した・消した操作をひとつずつ戻せます。消したあとに下に出る<b>「元に戻す」</b>でも戻せます。</span>
+      </div>
+      <p class="note">直したり消したりできるのは、自分の明細だけです。</p>
+    </section>
+
+    <!-- 4 -->
+    <section class="g-sec" id="family">
+      <h2><span class="num">4</span>家族全体を見る</h2>
+      <p>画面の左下の <span class="chip"><i>自分</i>｜家族全体</span> で切り替えます。<span class="pc">（<kbd>F3</kbd> でも切り替わります）</span></p>
+      <ul class="g-tips">
+        <li>「家族全体」では、2人の明細が1つの一覧に並び、だれの明細か名前が付きます。</li>
+        <li>上に <b>和の残高 / 智の残高 / 合計</b> が出ます。</li>
+        <li>家族全体は<b>見るだけ</b>です。付けたり直したりするときは「自分」に戻してください。</li>
+      </ul>
+    </section>
+
+    <!-- 5 -->
+    <section class="g-sec" id="report">
+      <h2><span class="num">5</span>集計する</h2>
+      <p>下の<b>「集計」</b><span class="pc">（<kbd>F4</kbd>）</span>を押します。収入・支出・収支が、表で見られます。</p>
+      <table class="g-table">
+        <tr><th>期間の単位</th><td>月別・年別・日別<span class="pc">（<kbd>M</kbd> <kbd>Y</kbd> <kbd>D</kbd>）</span></td></tr>
+        <tr><th>切り口</th><td>分類別・内訳別・人別<span class="pc">（<kbd>B</kbd> <kbd>U</kbd> <kbd>H</kbd>）</span></td></tr>
+        <tr><th>前・次の期間</th><td><span class="pc"><kbd>PageUp</kbd> / <kbd>PageDown</kbd></span><span class="touch">上の ◀ ▶</span></td></tr>
+        <tr><th>内訳を開く</th><td><span class="pc">分類の行で <kbd>→</kbd> か <kbd>Enter</kbd>、閉じるのは <kbd>←</kbd></span><span class="touch">分類の行を押す</span></td></tr>
+        <tr><th>記入者をしぼる</th><td>「家族全体」のとき、全員 / 和 / 智 を選べます<span class="pc">（<kbd>K</kbd>）</span></td></tr>
+        <tr><th>CSV に書き出す</th><td>「CSV に書き出す」ボタン<span class="pc">（<kbd>E</kbd>）</span>。エクセルで開けます。</td></tr>
+      </table>
+      <p class="note">「自分」で開くと自分の分だけ、「家族全体」で開くと家族の分をまとめて集計します。<span class="tag">対象外</span> の明細は数えません。</p>
+    </section>
+
+    <!-- 6 -->
+    <section class="g-sec" id="master">
+      <h2><span class="num">6</span>分類と内訳を変える</h2>
+      <p>下の<b>「分類」</b><span class="pc">（<kbd>F8</kbd>）</span>を押します。分類と内訳の名前・番号は<b>家族共通</b>です。変えると、同期で家族の端末にも伝わります。</p>
+      <ul class="g-tips">
+        <li>分類は 1〜9 と 0 の10個まで、内訳は 1〜9 の9個まで作れます。</li>
+        <li><b>名前を変える</b>：<span class="pc">選んで <kbd>Enter</kbd>。</span><span class="touch">選んで「名前を変える」。</span></li>
+        <li><b>追加する</b>：空いている番号を選んで、<span class="pc"><kbd>Enter</kbd>。</span><span class="touch">「分類を追加」「内訳を追加」。</span></li>
+        <li><b>番号を入れ替える</b>：<span class="pc"><kbd>Alt</kbd>+<kbd>↑</kbd> <kbd>↓</kbd>。</span><span class="touch">「▲ 上へ」「▼ 下へ」。</span></li>
+        <li><b>使わなくなったもの</b>：使ったことがあるものは「非表示」になり、明細は消えません。一度も使っていないものは削除できます。</li>
+        <li><b>収入 / 支出</b>（分類）や <span class="tag">対象外</span>（内訳）も、ここで切り替えます。</li>
+      </ul>
+      <div class="g-box warn">
+        変えたあとは、必ず<b>「保存」</b><span class="pc">（<kbd>Ctrl</kbd>+<kbd>S</kbd>）</span>を押してください。保存せずにほかの画面へ移ろうとすると、確認が出ます。
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="g-sec" id="sync">
+      <h2><span class="num">7</span>同期とオフライン</h2>
+      <p>付けた明細は、まずその端末に保存され、すぐに Google スプレッドシートへ送られます。家族のほかの端末にも、自動で届きます。</p>
+      <table class="g-table">
+        <tr><th><span class="chip ok">✓ 同期済 12:34</span></th><td>スプレッドシートと同じ内容です。</td></tr>
+        <tr><th><span class="chip run">↻ 送信待ち 2件</span></th><td>これから送ります。そのまま使って大丈夫です。</td></tr>
+        <tr><th><span class="chip warn">○ オフライン</span></th><td>電波がありません。付けた明細は端末にしまってあり、電波が戻ると自動で送ります。</td></tr>
+        <tr><th><span class="chip err">⚠ 同期できません</span></th><td>送れていません。「設定」に理由が出ます。下の「8. 困ったとき」を見てください。</td></tr>
+      </table>
+      <ul class="g-tips">
+        <li>右上の表示を押すと、すぐに同期します。</li>
+        <li>電波のない場所（機内モードなど）でも、開いて付けられます。</li>
+        <li>上に「新しい版があります［更新する］」と出たら、押すとアプリが新しくなります。付けた明細は消えません。</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="g-sec" id="trouble">
+      <h2><span class="num">8</span>困ったとき</h2>
+      <dl class="g-faq">
+        <dt>家族が付けた明細が見えない</dt>
+        <dd>「家族全体」に切り替えていますか？ それでも見えないときは、右上の同期の表示を押してください。家族の端末が「送信待ち」のままのこともあります。</dd>
+        <dt>「⚠ 同期できません」が消えない</dt>
+        <dd>「設定」を開くと理由が出ます。「合言葉が違います」なら合言葉を入れ直してください（大文字・小文字、空白に注意）。「つながりませんでした」なら電波と URL を確かめてください。明細は端末にしまってあるので、なくなりません。</dd>
+        <dt>記入者をまちがえて選んだ</dt>
+        <dd>「設定」の「この端末で入力する人」で変えられます。</dd>
+        <dt>分類の番号を忘れた</dt>
+        <dd><span class="pc">分類の欄にいるときは、番号の一覧が出ます。</span><span class="touch">分類を選ぶときに、番号と名前が並んで出ます。</span>「分類」の画面でも一覧を見られます。</dd>
+        <dt>端末を買い替えた・新しい端末で使いたい</dt>
+        <dd>新しい端末で開いて記入者を選び、同期を設定すれば、スプレッドシートから全部の明細が届きます。</dd>
+        <dt>「見本の明細を消す」が出ている</dt>
+        <dd>試作のころに入れた練習用の明細が、その端末に残っています。押すと見本だけが消えます（自分で付けた明細は消えません）。</dd>
+      </dl>
+    </section>
+
+    <!-- キー一覧 -->
+    <section class="g-sec pc" id="keys">
+      <h2><span class="num">⌨</span>キーの一覧（パソコン）</h2>
+      <table class="g-table keys">
+        <tr><th colspan="2" class="sub">どの画面でも</th></tr>
+        <tr><td><kbd>F1</kbd></td><td>この使い方を開く</td></tr>
+        <tr><td><kbd>F2</kbd></td><td>入力</td></tr>
+        <tr><td><kbd>F3</kbd></td><td>自分 / 家族全体の切替</td></tr>
+        <tr><td><kbd>F4</kbd></td><td>集計</td></tr>
+        <tr><td><kbd>F8</kbd></td><td>分類設定</td></tr>
+        <tr><td><kbd>F9</kbd></td><td>設定</td></tr>
+        <tr><th colspan="2" class="sub">入力</th></tr>
+        <tr><td><kbd>Enter</kbd> / <kbd>Tab</kbd></td><td>次の欄（備考で Enter → 確定）</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>前の欄</td></tr>
+        <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>日付を1日ずつ</td></tr>
+        <tr><td><kbd>数字</kbd></td><td>分類・内訳を番号で選ぶ</td></tr>
+        <tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>一覧の行を選ぶ / 入力行へ戻る</td></tr>
+        <tr><td><kbd>Enter</kbd> / <kbd>Delete</kbd></td><td>選んだ行を直す / 消す</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>元に戻す</td></tr>
+        <tr><td><kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>前の月・次の月</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>入力をやめる</td></tr>
+        <tr><th colspan="2" class="sub">集計</th></tr>
+        <tr><td><kbd>M</kbd> <kbd>Y</kbd> <kbd>D</kbd></td><td>月別・年別・日別</td></tr>
+        <tr><td><kbd>B</kbd> <kbd>U</kbd> <kbd>H</kbd></td><td>分類別・内訳別・人別</td></tr>
+        <tr><td><kbd>→</kbd> <kbd>←</kbd></td><td>内訳を開く・閉じる</td></tr>
+        <tr><td><kbd>K</kbd></td><td>記入者の切替（家族全体）</td></tr>
+        <tr><td><kbd>E</kbd></td><td>CSV に書き出す</td></tr>
+        <tr><th colspan="2" class="sub">分類設定</th></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>選ぶ・分類と内訳を行き来</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>名前を変える・追加</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>↑</kbd> <kbd>↓</kbd></td><td>番号の入れ替え</td></tr>
+        <tr><td><kbd>Delete</kbd></td><td>非表示・削除</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>収入/支出・対象外の切替</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Esc</kbd></td><td>保存 / 変更を取り消す</td></tr>
+      </table>
+    </section>
+
+    <p class="g-end"><a class="btn primary" href="./">家計簿に戻る</a></p>
+  </main>
+
+  <script>
+    (() => {
+      // 端末に合わせた説明を出す（ボタンで切り替えられる。選んだものは覚えておく）
+      const KEY = 'kakeibo.v1.guideDevice';
+      const touch = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+      let dev = localStorage.getItem(KEY) || (touch ? 'touch' : 'pc');
+      const apply = () => {
+        document.body.dataset.dev = dev;
+        document.querySelectorAll('[data-dev]').forEach((b) => b.classList.toggle('on', b.dataset.dev === dev));
+      };
+      document.querySelectorAll('button[data-dev]').forEach((b) => b.addEventListener('click', () => {
+        dev = b.dataset.dev;
+        localStorage.setItem(KEY, dev);
+        apply();
+      }));
+      apply();
+
+      // 戻る: アプリから開いたときは履歴で戻る（開いていた画面に戻れる）
+      const back = () => {
+        if (document.referrer && new URL(document.referrer).pathname === new URL('./', location.href).pathname && history.length > 1) history.back();
+        else location.href = './';
+      };
+      document.getElementById('g-back').addEventListener('click', (e) => { e.preventDefault(); back(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'F1') { e.preventDefault(); back(); }
+      });
+      if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    })();
+  </script>
+</body>
+</html>

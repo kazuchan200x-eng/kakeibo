@@ -1,12 +1,14 @@
 // Service Worker — 圏外でもアプリを開けるよう、アプリのファイルを端末にしまっておく
 // アプリのファイルを直したら VERSION を上げる（上げると、各端末に「新しい版があります」と出る）
-const VERSION = '2026-12-18.5';
+const VERSION = '2026-12-18.6';
 const CACHE = 'kakeibo-' + VERSION;
 const DEV = ['localhost', '127.0.0.1'].includes(self.location.hostname);
 
 const FILES = [
   './',
   'index.html',
+  'guide.html',
+  'css/guide.css',
   'manifest.webmanifest',
   'css/style.css',
   'js/master.js',
