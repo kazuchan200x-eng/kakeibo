@@ -1,0 +1,337 @@
+// 集計画面（仕様書 5章）
+// 縦に分類・内訳・人、横に期間（月・年・日）を並べた表を出す。対象外の明細は数えない。
+'use strict';
+
+const ReportScreen = (() => {
+  const $ = (s) => document.querySelector(s);
+  const pad = (n) => String(n).padStart(2, '0');
+  const DOW = '日月火水木金土';
+  const yen = (n) => Number(n).toLocaleString('ja-JP');
+  const noKey = (n) => (n === 0 ? 10 : n);
+
+  const UNITS = { month: '月別', year: '年別', day: '日別' };
+  const AXES = { cat: '分類別', item: '内訳別', who: '人別' };
+
+  const now = new Date();
+  const R = {
+    unit: 'month', // 'month' | 'year' | 'day'
+    axis: 'cat', // 'cat' | 'item' | 'who'
+    year: now.getFullYear(), // 月別で見る年
+    month: `${now.getFullYear()}-${pad(now.getMonth() + 1)}`, // 日別で見る月
+    who: 'all', // 家族全体のときの絞り込み: 'all' | 記入者名
+    expanded: new Set(), // 内訳を開いている分類の ID
+    sel: -1,
+    rows: [],
+    ps: [],
+  };
+
+  const isFamily = () => App.view() === 'family';
+  const cats = () => Store.master.categories.slice().sort((a, b) => noKey(a.no) - noKey(b.no));
+  function findItem(id) {
+    for (const c of Store.master.categories) {
+      const i = c.items.find((x) => x.id === id);
+      if (i) return { c, i };
+    }
+    return null;
+  }
+
+  // ───────── 計算 ─────────
+  function scopeTxs() {
+    let list = Store.all();
+    if (!isFamily()) list = list.filter((t) => t.recorder === App.me());
+    else if (R.who !== 'all') list = list.filter((t) => t.recorder === R.who);
+    return list;
+  }
+
+  function periods(list) {
+    if (R.unit === 'month') {
+      return Array.from({ length: 12 }, (_, i) => ({ key: `${R.year}-${pad(i + 1)}`, label: `${i + 1}月` }));
+    }
+    if (R.unit === 'day') {
+      const [y, m] = R.month.split('-').map(Number);
+      const n = new Date(y, m, 0).getDate();
+      return Array.from({ length: n }, (_, i) => {
+        const w = new Date(y, m - 1, i + 1).getDay();
+        return { key: `${R.month}-${pad(i + 1)}`, label: `${i + 1}`, sub: DOW[w], dow: w };
+      });
+    }
+    const years = list.map((t) => Number(t.date.slice(0, 4)));
+    const cur = now.getFullYear();
+    const lo = Math.min(cur, ...years), hi = Math.max(cur, ...years);
+    return Array.from({ length: hi - lo + 1 }, (_, i) => ({ key: String(lo + i), label: `${lo + i}年` }));
+  }
+  const keyOf = (t) => (R.unit === 'month' ? t.date.slice(0, 7) : R.unit === 'year' ? t.date.slice(0, 4) : t.date);
+
+  function build() {
+    const all = scopeTxs();
+    const ps = periods(all);
+    const keys = new Set(ps.map((p) => p.key));
+    const add = (map, id, k, v) => {
+      let m = map.get(id);
+      if (!m) { m = new Map(); map.set(id, m); }
+      m.set(k, (m.get(k) || 0) + v);
+    };
+    const byCat = new Map(), byItem = new Map(), byWho = new Map(), byKind = new Map();
+    for (const t of all) {
+      const k = keyOf(t);
+      if (!keys.has(k)) continue;
+      const f = findItem(t.itemId);
+      if (!f || f.i.excluded) continue; // 対象外は数えない
+      const kind = f.c.kind;
+      add(byCat, f.c.id, k, t.amount);
+      add(byItem, t.itemId, k, t.amount);
+      add(byWho, kind + ':' + t.recorder, k, t.amount);
+      add(byKind, kind, k, t.amount);
+    }
+
+    const row = (type, label, map, extra = {}) => {
+      const vals = ps.map((p) => (map ? map.get(p.key) || 0 : 0));
+      return { type, label, vals, total: vals.reduce((a, b) => a + b, 0), ...extra };
+    };
+    const netRow = (label, inc, exp) => {
+      const vals = ps.map((p) => ((inc && inc.get(p.key)) || 0) - ((exp && exp.get(p.key)) || 0));
+      return { type: 'net', label, vals, total: vals.reduce((a, b) => a + b, 0) };
+    };
+    const kinds = [['income', '収入'], ['expense', '支出']];
+    const rows = [];
+
+    if (R.axis === 'who') {
+      const people = isFamily() && R.who === 'all' ? PEOPLE : [isFamily() ? R.who : App.me()];
+      for (const [kind, name] of kinds) {
+        rows.push({ type: 'section', label: name });
+        for (const p of people) rows.push(row('person', p, byWho.get(kind + ':' + p)));
+        if (people.length > 1) rows.push(row('sum', name + '合計', byKind.get(kind)));
+      }
+      rows.push({ type: 'section', label: '収支（収入 − 支出）' });
+      for (const p of people) rows.push(netRow(p, byWho.get('income:' + p), byWho.get('expense:' + p)));
+      if (people.length > 1) rows.push(netRow('合計', byKind.get('income'), byKind.get('expense')));
+    } else {
+      for (const [kind, name] of kinds) {
+        rows.push({ type: 'section', label: name });
+        for (const c of cats().filter((x) => x.kind === kind)) {
+          const has = byCat.has(c.id);
+          if (c.hidden && !has) continue; // 非表示で、明細もない分類は出さない
+          const items = c.items.slice().sort((a, b) => a.no - b.no)
+            .filter((i) => !i.excluded && (!i.hidden || byItem.has(i.id)));
+          const open = R.axis === 'item' || R.expanded.has(c.id);
+          rows.push(row('cat', `${c.no} ${c.name}`, byCat.get(c.id), { catId: c.id, open, expandable: items.length > 0 && R.axis === 'cat' }));
+          if (open) for (const i of items) rows.push(row('item', `${i.no} ${i.name}`, byItem.get(i.id), { catId: c.id }));
+        }
+        rows.push(row('sum', name + '合計', byKind.get(kind)));
+      }
+      rows.push(netRow('収支（収入 − 支出）', byKind.get('income'), byKind.get('expense')));
+    }
+    R.rows = rows;
+    R.ps = ps;
+    if (R.sel >= rows.length || (R.sel >= 0 && rows[R.sel].type === 'section')) R.sel = firstSelectable();
+  }
+
+  const selectable = (i) => i >= 0 && i < R.rows.length && R.rows[i].type !== 'section';
+  function firstSelectable() {
+    for (let i = 0; i < R.rows.length; i++) if (selectable(i)) return i;
+    return -1;
+  }
+
+  // ───────── 描画 ─────────
+  function title() {
+    const period = R.unit === 'month' ? `${R.year}年` : R.unit === 'day' ? `${Number(R.month.slice(0, 4))}年${Number(R.month.slice(5))}月` : '全期間';
+    const whom = isFamily() ? (R.who === 'all' ? '家族全体' : R.who) : App.me();
+    return { period, whom, text: `${period} ${UNITS[R.unit]} × ${AXES[R.axis]}（${whom}）` };
+  }
+
+  function seg(group, list, cur, keys) {
+    return `<div class="seg rp-seg" data-group="${group}">` + Object.entries(list).map(([v, l]) =>
+      `<button type="button" data-v="${App.esc(v)}" class="${v === cur ? 'on' : ''}">${App.esc(l)}${keys[v] ? `<kbd class="pc-only">${keys[v]}</kbd>` : ''}</button>`).join('') + '</div>';
+  }
+
+  function renderControls() {
+    const fam = isFamily();
+    const t = title();
+    const canMove = R.unit !== 'year';
+    let h = `<div class="rp-line">
+      <div class="rp-period">
+        <button type="button" class="nav" data-move="-1" ${canMove ? '' : 'disabled'} aria-label="前の期間">◀</button>
+        <h2>${t.period}</h2>
+        <button type="button" class="nav" data-move="1" ${canMove ? '' : 'disabled'} aria-label="次の期間">▶</button>
+      </div>
+      ${seg('unit', UNITS, R.unit, { month: 'M', year: 'Y', day: 'D' })}
+      ${seg('axis', AXES, R.axis, { cat: 'B', item: 'U', who: 'H' })}
+      ${fam ? seg('who', Object.fromEntries([['all', '全員'], ...PEOPLE.map((p) => [p, p])]), R.who, Object.fromEntries([['all', 'K'], ...PEOPLE.map((p) => [p, ''])])) : ''}
+      <button type="button" class="btn rp-csv" data-csv="1">CSV に書き出す <kbd class="pc-only">E</kbd></button>
+    </div>
+    <div class="rp-caption">${t.text}　<span class="muted">対象外の明細は含みません</span></div>`;
+    $('#rp-controls').innerHTML = h;
+    document.querySelectorAll('#screen-report .fam-only').forEach((el) => { el.hidden = !fam; });
+  }
+
+  function cell(v, type) {
+    if (!v && type !== 'sum' && type !== 'net') return '<td class="num"></td>';
+    return `<td class="num ${v < 0 ? 'neg' : ''}">${yen(v)}</td>`;
+  }
+
+  function renderTable() {
+    const ps = R.ps;
+    const nameHead = R.axis === 'who' ? '記入者' : R.axis === 'item' ? '分類・内訳' : '分類';
+    const thisKey = R.unit === 'month' ? `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
+      : R.unit === 'year' ? String(now.getFullYear())
+        : `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const head = `<thead><tr><th class="rp-name">${nameHead}</th>`
+      + ps.map((p) => `<th class="num ${p.dow === 0 ? 'sun' : p.dow === 6 ? 'sat' : ''} ${p.key === thisKey ? 'now' : ''}">${p.label}${p.sub ? `<small>${p.sub}</small>` : ''}</th>`).join('')
+      + '<th class="num rp-total">合計</th></tr></thead>';
+    const body = R.rows.map((r, i) => {
+      if (r.type === 'section') return `<tr class="rp-section"><th class="rp-name">${r.label}</th><td colspan="${ps.length + 1}"></td></tr>`;
+      const caret = r.expandable ? `<span class="caret">${r.open ? '▾' : '▸'}</span>` : (r.type === 'cat' ? '<span class="caret"></span>' : '');
+      return `<tr class="rp-${r.type} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
+        <th class="rp-name">${caret}${App.esc(r.label)}</th>
+        ${r.vals.map((v) => cell(v, r.type)).join('')}
+        <td class="num rp-total ${r.total < 0 ? 'neg' : ''}">${yen(r.total)}</td>
+      </tr>`;
+    }).join('');
+    $('#rp-table').className = 'rp-table unit-' + R.unit;
+    $('#rp-table').innerHTML = head + '<tbody>' + body + '</tbody>';
+    const sel = document.querySelector('#rp-table tr.sel');
+    if (sel) sel.scrollIntoView({ block: 'nearest' });
+  }
+
+  function render() {
+    if (isFamily() && R.who !== 'all' && !PEOPLE.includes(R.who)) R.who = 'all';
+    build();
+    if (R.sel < 0) R.sel = firstSelectable();
+    renderControls();
+    renderTable();
+    scrollToNow();
+  }
+
+  /** 今月（今日）の列が見えるように横へ送る */
+  function scrollToNow() {
+    const wrap = $('#rp-wrap');
+    const th = document.querySelector('#rp-table thead th.now');
+    if (!th) { wrap.scrollLeft = 0; return; }
+    const nameW = document.querySelector('#rp-table thead .rp-name').offsetWidth;
+    const totalW = document.querySelector('#rp-table thead .rp-total').offsetWidth;
+    const right = th.offsetLeft + th.offsetWidth + totalW;
+    wrap.scrollLeft = Math.max(0, right - wrap.clientWidth + 8);
+    if (th.offsetLeft - wrap.scrollLeft < nameW) wrap.scrollLeft = Math.max(0, th.offsetLeft - nameW - 8);
+  }
+
+  // ───────── 操作 ─────────
+  function setUnit(u) { R.unit = u; render(); }
+  function setAxis(a) {
+    R.axis = a;
+    R.sel = -1;
+    render();
+  }
+  function setWho(w) { R.who = w; render(); }
+  function cycleWho() {
+    if (!isFamily()) return;
+    const list = ['all', ...PEOPLE];
+    setWho(list[(list.indexOf(R.who) + 1) % list.length]);
+  }
+  function shift(n) {
+    if (R.unit === 'month') R.year += n;
+    else if (R.unit === 'day') {
+      const [y, m] = R.month.split('-').map(Number);
+      const d = new Date(y, m - 1 + n, 1);
+      R.month = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    } else return;
+    render();
+  }
+  function moveSel(d) {
+    let i = R.sel;
+    do { i += d; } while (i >= 0 && i < R.rows.length && !selectable(i));
+    if (selectable(i)) { R.sel = i; renderTable(); }
+  }
+  function toggle(open) {
+    const r = R.rows[R.sel];
+    if (!r || R.axis !== 'cat') return;
+    if (r.type === 'item' && open === false) {
+      // 内訳の行で ← を押したら、親の分類を閉じてそこを選ぶ
+      R.expanded.delete(r.catId);
+      build();
+      R.sel = R.rows.findIndex((x) => x.type === 'cat' && x.catId === r.catId);
+      renderTable();
+      return;
+    }
+    if (r.type !== 'cat' || !r.expandable) return;
+    const next = open === undefined ? !r.open : open;
+    if (next) R.expanded.add(r.catId); else R.expanded.delete(r.catId);
+    build();
+    renderTable();
+  }
+
+  function exportCsv() {
+    const t = title();
+    const q = (v) => (/[",\r\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+    const nameHead = R.axis === 'who' ? '記入者' : R.axis === 'item' ? '分類・内訳' : '分類';
+    const lines = [[t.text], [nameHead, ...R.ps.map((p) => (R.unit === 'day' ? `${p.label}日(${p.sub})` : p.label)), '合計']];
+    R.rows.forEach((r) => {
+      if (r.type === 'section') lines.push([`【${r.label}】`]);
+      else lines.push([(r.type === 'item' ? '　' : '') + r.label, ...r.vals, r.total]);
+    });
+    const csv = '\uFEFF' + lines.map((l) => l.map(q).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `集計_${t.period}_${UNITS[R.unit]}_${AXES[R.axis]}_${t.whom}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    App.toast('CSV を書き出しました');
+  }
+
+  function keydown(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const byCode = {
+      KeyM: () => setUnit('month'), KeyY: () => setUnit('year'), KeyD: () => setUnit('day'),
+      KeyB: () => setAxis('cat'), KeyU: () => setAxis('item'), KeyH: () => setAxis('who'),
+      KeyK: cycleWho, KeyE: exportCsv,
+    };
+    if (byCode[e.code]) { e.preventDefault(); byCode[e.code](); return; }
+    switch (e.key) {
+      case 'ArrowUp': e.preventDefault(); moveSel(-1); break;
+      case 'ArrowDown': e.preventDefault(); moveSel(1); break;
+      case 'ArrowRight': e.preventDefault(); toggle(true); break;
+      case 'ArrowLeft': e.preventDefault(); toggle(false); break;
+      case 'Enter': if (e.target.closest && e.target.closest('button')) return; e.preventDefault(); toggle(); break;
+      case 'PageUp': e.preventDefault(); shift(-1); break;
+      case 'PageDown': e.preventDefault(); shift(1); break;
+      case 'Home': e.preventDefault(); R.sel = firstSelectable(); renderTable(); break;
+      case 'End': e.preventDefault(); R.sel = R.rows.length - 1; renderTable(); break;
+    }
+  }
+
+  function bind() {
+    $('#rp-controls').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || b.disabled) return;
+      if (b.dataset.move) shift(Number(b.dataset.move));
+      else if (b.dataset.csv) exportCsv();
+      else {
+        const g = b.closest('[data-group]');
+        if (g && g.dataset.group === 'unit') setUnit(b.dataset.v);
+        if (g && g.dataset.group === 'axis') setAxis(b.dataset.v);
+        if (g && g.dataset.group === 'who') setWho(b.dataset.v);
+      }
+      focus();
+    });
+    $('#rp-table').addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-i]');
+      if (!tr) return;
+      R.sel = Number(tr.dataset.i);
+      if (R.rows[R.sel].type === 'cat' && R.rows[R.sel].expandable) toggle();
+      else renderTable();
+      focus();
+    });
+  }
+
+  function focus() { if (!App.isNarrow()) $('#rp-wrap').focus(); }
+
+  function open() {
+    render();
+    focus();
+  }
+
+  bind();
+  return { open, keydown, refresh: render };
+})();
