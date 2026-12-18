@@ -1,6 +1,6 @@
 // Service Worker — 圏外でもアプリを開けるよう、アプリのファイルを端末にしまっておく
 // アプリのファイルを直したら VERSION を上げる（上げると、各端末に「新しい版があります」と出る）
-const VERSION = '2026-12-18.6';
+const VERSION = '2026-12-18.7';
 const CACHE = 'kakeibo-' + VERSION;
 const DEV = ['localhost', '127.0.0.1'].includes(self.location.hostname);
 
@@ -55,9 +55,15 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // ページを開くとき: しまってある index.html を出す（圏外でも開ける）
+  // ページを開くとき: 開こうとしたページ（index.html・guide.html）をしまってある中から出す（圏外でも開ける）
+  // アプリの入口（…/kakeibo/ や ?付き）は index.html を出す
   if (req.mode === 'navigate') {
-    e.respondWith(caches.match('index.html').then((r) => r || fetch(req)));
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true })
+        .then((r) => r || (url.pathname.endsWith('/') ? caches.match('index.html') : null))
+        .then((r) => r || fetch(req))
+        .catch(() => caches.match('index.html')),
+    );
     return;
   }
   // そのほかのアプリのファイル: しまってあるものを先に使う
