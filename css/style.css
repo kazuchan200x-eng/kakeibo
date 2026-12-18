@@ -191,7 +191,6 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 .row.sel .date.repeat { color: var(--muted); }
 .row.editing { background: var(--warn-soft); }
 .row.excluded { color: #9aa0a8; }
-.row.excluded .num:not(.bal) { text-decoration: line-through; }
 .row .bal { color: var(--muted); }
 .row .memo { color: var(--muted); }
 .who-cell { font-weight: 600; }
@@ -551,7 +550,6 @@ tr.rp-cat, tr.rp-item, tr.rp-person, tr.rp-sum, tr.rp-net { cursor: pointer; }
   .m-amt { font-size: 17px; font-weight: 700; }
   .m-bal { font-size: 11px; color: var(--muted); }
   .m-card.excluded { opacity: .55; }
-  .m-card.excluded .m-amt { text-decoration: line-through; }
   .who-badge {
     display: inline-block; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent);
     border-radius: 9px; padding: 0 7px; margin-right: 6px; vertical-align: 1px;
@@ -587,3 +585,12 @@ tr.rp-cat, tr.rp-item, tr.rp-person, tr.rp-sum, tr.rp-net { cursor: pointer; }
   .rp-table .rp-name { min-width: 128px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
   .rp-table td.num, .rp-table th.num { min-width: 68px; }
 }
+
+/* 戻り（マイナスの支出：立て替えの回収など） */
+.cell.num.back { color: var(--income); }
+.tag.back { background: #e6f4f1; color: var(--accent); }
+.neg-toggle {
+  display: block; width: 100%; margin: 0 0 8px; padding: 6px 10px; min-height: 36px;
+  border: 1px dashed var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 14px;
+}
+.neg-toggle.on { border-style: solid; border-color: var(--accent); background: #e6f4f1; color: var(--accent); font-weight: 600; }

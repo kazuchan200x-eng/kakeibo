@@ -183,7 +183,7 @@ const MasterScreen = (() => {
             ${btn('hide', used ? (i.hidden ? '表示に戻す' : '非表示にする') : '削除する', 'Delete', 'danger')}
           </div>
           <label class="ms-field check"><input type="checkbox" data-act="excluded" ${i.excluded ? 'checked' : ''}>
-            <span>対象外にする<small>合計・残高・集計に入れない</small></span><kbd class="pc-only">Space</kbd></label>`;
+            <span>対象外にする<small>残高には入れて、合計・集計には数えない</small></span><kbd class="pc-only">Space</kbd></label>`;
       }
     }
     h += `<div class="ms-keys pc-only">
@@ -351,7 +351,7 @@ const MasterScreen = (() => {
     const i = curItem();
     if (!i) return;
     i.excluded = !i.excluded;
-    if (usedItem(i)) App.toast(i.excluded ? 'この内訳の過去の明細も、合計から外れます' : 'この内訳の過去の明細も、合計に入ります');
+    if (usedItem(i)) App.toast(i.excluded ? 'この内訳の過去の明細も、集計から外れます（残高には入ります）' : 'この内訳の過去の明細も、集計に入ります');
     render();
   }
 

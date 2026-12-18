@@ -59,12 +59,16 @@
   const itemsOf = (c) => (c ? c.items.filter((i) => !i.hidden).sort((a, b) => a.no - b.no) : []);
   const item = (id) => { for (const c of Store.master.categories) { const i = c.items.find((x) => x.id === id); if (i) return i; } return null; };
   const label = (x) => (x ? `${x.no} ${x.name}` : '');
-  /** +1 収入 / -1 支出 / 0 対象外 */
+  /** 残高への向き: +1 収入 / -1 支出（対象外も残高には入る）/ 0 分類が見つからない */
   const sign = (t) => {
     const c = cat(t.categoryId), i = item(t.itemId);
-    if (!c || !i || i.excluded) return 0;
+    if (!c || !i) return 0;
     return c.kind === 'income' ? 1 : -1;
   };
+  /** 対象外（残高には入るが、合計・集計には数えない） */
+  const isExcluded = (t) => { const i = item(t.itemId); return !!(i && i.excluded); };
+  /** 金額の表示。マイナス（戻り）は「−」を付ける */
+  const amt = (n) => (n < 0 ? '−' + yen(-n) : yen(n));
 
   // ───────── 状態 ─────────
   const S = {
@@ -94,16 +98,17 @@
     for (const t of list) if (t.date < start) bal += sign(t) * t.amount;
     const opening = bal;
     const rows = [];
-    let income = 0, expense = 0;
+    let income = 0, expense = 0, excluded = 0;
     for (const t of list) {
       if (t.date < start || t.date > end) continue;
-      const sg = sign(t);
+      const sg = sign(t), ex = isExcluded(t);
       bal += sg * t.amount;
-      if (sg > 0) income += t.amount;
-      if (sg < 0) expense += t.amount;
-      rows.push({ t, bal, sg });
+      if (ex) excluded += sg * t.amount; // 対象外: 残高には入るが、月の合計には数えない
+      else if (sg > 0) income += t.amount;
+      else if (sg < 0) expense += t.amount; // 戻り（マイナス）は支出から差し引かれる
+      rows.push({ t, bal, sg, ex });
     }
-    return { rows, opening, closing: bal, income, expense };
+    return { rows, opening, closing: bal, income, expense, excluded };
   }
 
   // ───────── 描画 ─────────
@@ -169,17 +174,18 @@
       const cls = ['grid', 'row'];
       if (idx === S.sel) cls.push('sel');
       if (t.id === S.editingId) cls.push('editing');
-      if (r.sg === 0) cls.push('excluded');
+      if (r.ex) cls.push('excluded');
       const isIncome = c && c.kind === 'income';
+      const back = t.amount < 0 ? 'back' : '';
       html.push(`<div class="${cls.join(' ')}" data-idx="${idx}">
         <div class="cell date ${dowClass(t.date)} ${repeat ? 'repeat' : ''}">${fmtDate(t.date)}</div>
         ${fam ? `<div class="cell who-cell">${esc(t.recorder)}</div>` : ''}
         <div class="cell">${esc(label(c))}</div>
         <div class="cell">${esc(label(i))}</div>
-        <div class="cell num income">${isIncome ? yen(t.amount) : ''}</div>
-        <div class="cell num">${isIncome ? '' : yen(t.amount)}</div>
+        <div class="cell num income ${back}">${isIncome ? amt(t.amount) : ''}</div>
+        <div class="cell num ${back}">${isIncome ? '' : amt(t.amount)}</div>
         <div class="cell num bal ${r.bal < 0 ? 'neg' : ''}">${yen(r.bal)}</div>
-        <div class="cell memo">${r.sg === 0 ? '<span class="tag">対象外</span>' : ''}${esc(t.memo)}</div>
+        <div class="cell memo">${r.ex ? '<span class="tag">対象外</span>' : ''}${!isIncome && t.amount < 0 ? '<span class="tag back">戻り</span>' : ''}${esc(t.memo)}</div>
       </div>`);
     });
     const rowsEl = $('#rows');
@@ -190,10 +196,10 @@
       ${fam ? '<div class="cell"></div>' : ''}
       <div class="cell"></div>
       <div class="cell muted">前月からの残高 ${yen(data.opening)}</div>
-      <div class="cell num income">${yen(data.income)}</div>
-      <div class="cell num">${yen(data.expense)}</div>
+      <div class="cell num income">${amt(data.income)}</div>
+      <div class="cell num">${amt(data.expense)}</div>
       <div class="cell num bal ${data.closing < 0 ? 'neg' : ''}">${yen(data.closing)}</div>
-      <div class="cell muted">← 月末の残高</div>`;
+      <div class="cell muted">← 月末の残高${data.excluded ? `（対象外 ${data.excluded > 0 ? '+' : '−'}${yen(Math.abs(data.excluded))} を含む）` : ''}</div>`;
 
     // 選んでいる行を見える所へ
     requestAnimationFrame(() => {
@@ -210,8 +216,8 @@
       groups.get(r.t.date).push(r);
     });
     const out = [`<div class="m-summary">
-      <div><span>収入</span><b class="income">${yen(data.income)}</b></div>
-      <div><span>支出</span><b>${yen(data.expense)}</b></div>
+      <div><span>収入</span><b class="income">${amt(data.income)}</b></div>
+      <div><span>支出</span><b>${amt(data.expense)}</b></div>
       <div><span>月末の残高</span><b class="${data.closing < 0 ? 'neg' : ''}">${yen(data.closing)}</b></div>
     </div>`];
     if (!groups.size) out.push(`<div class="empty">この月の明細はまだありません。${fam ? '' : '右下の ＋ から入力できます。'}</div>`);
@@ -220,13 +226,13 @@
       for (const r of list) {
         const t = r.t, c = cat(t.categoryId), i = item(t.itemId);
         const isIncome = c && c.kind === 'income';
-        out.push(`<button type="button" class="m-card ${r.sg === 0 ? 'excluded' : ''}" data-id="${t.id}">
+        out.push(`<button type="button" class="m-card ${r.ex ? 'excluded' : ''}" data-id="${t.id}">
           <div class="m-left">
             <div class="m-cat">${fam ? `<span class="who-badge">${esc(t.recorder)}</span>` : ''}${esc(label(c))} <span class="sep">›</span> ${esc(label(i))}</div>
-            <div class="m-memo">${r.sg === 0 ? '<span class="tag">対象外</span>' : ''}${esc(t.memo)}</div>
+            <div class="m-memo">${r.ex ? '<span class="tag">対象外</span>' : ''}${!isIncome && t.amount < 0 ? '<span class="tag back">戻り</span>' : ''}${esc(t.memo)}</div>
           </div>
           <div class="m-right">
-            <div class="m-amt ${isIncome ? 'income' : ''}">${isIncome ? '+' : ''}${yen(t.amount)}</div>
+            <div class="m-amt ${(isIncome ? t.amount > 0 : t.amount < 0) ? 'income' : ''}">${isIncome ? (t.amount < 0 ? '−' : '+') : (t.amount < 0 ? '+' : '')}${yen(Math.abs(t.amount))}</div>
             <div class="m-bal ${r.bal < 0 ? 'neg' : ''}">残 ${yen(r.bal)}</div>
           </div>
         </button>`);
@@ -263,7 +269,14 @@
     F.item.value = label(item(id));
   }
   function setAmountText(el, n) {
-    el.value = n ? yen(n) : '';
+    el.value = n ? (n < 0 ? '-' : '') + yen(Math.abs(n)) : '';
+  }
+  /** 金額欄の文字 → 数（先頭に「-」があればマイナス＝戻り） */
+  const NEG_MARK = /^\s*[-−－ー‐]/;
+  function parseAmount(text) {
+    const v = toHalf(String(text));
+    const n = Number(v.replace(/\D/g, '').slice(0, 9));
+    return NEG_MARK.test(v) ? -n : n;
   }
   /** 分類設定が変わったとき、入力中の分類・内訳の表示を新しい名前にする */
   function refreshEntryLabels() {
@@ -320,7 +333,7 @@
 
   function commitEntry() {
     if (!commitDateField()) { F.date.focus(); return; }
-    const amount = Number(F.amount.value.replace(/\D/g, ''));
+    const amount = parseAmount(F.amount.value);
     if (!S.entry.catId) { shake(F.cat); F.cat.focus(); return; }
     if (!S.entry.itemId) { shake(F.item); F.item.focus(); return; }
     if (!amount) { shake(F.amount); F.amount.focus(); return; }
@@ -389,8 +402,10 @@
 
     F.amount.addEventListener('focus', () => setTimeout(() => { if (document.activeElement === F.amount) F.amount.select(); }, 0));
     F.amount.addEventListener('input', () => {
-      const v = toHalf(F.amount.value).replace(/\D/g, '').slice(0, 9);
-      setAmountText(F.amount, Number(v));
+      const v = toHalf(F.amount.value);
+      const digits = v.replace(/\D/g, '').slice(0, 9);
+      const neg = NEG_MARK.test(v);
+      F.amount.value = (neg ? '-' : '') + (digits ? yen(Number(digits)) : '');
     });
 
     $('#entry').addEventListener('keydown', (e) => {
@@ -493,7 +508,7 @@
   function confirmDelete(t, after) {
     const c = cat(t.categoryId), i = item(t.itemId);
     modal(`<p>この明細を削除しますか？</p>
-      <div class="confirm-row">${fmtDate(t.date)}　${esc(label(c))} › ${esc(label(i))}　<b>${yen(t.amount)}円</b>${t.memo ? `<br><small>${esc(t.memo)}</small>` : ''}</div>`,
+      <div class="confirm-row">${fmtDate(t.date)}　${esc(label(c))} › ${esc(label(i))}　<b>${amt(t.amount)}円</b>${t.memo ? `<br><small>${esc(t.memo)}</small>` : ''}</div>`,
     [{ label: 'はい（Enter）', value: true, cls: 'danger' }, { label: 'いいえ（Esc）', value: false }]).then((ok) => {
       if (ok) doDelete(t.id);
       if (after) after();
@@ -520,13 +535,13 @@
   }
 
   // ───────── 入力シート（スマホ・タッチ） ─────────
-  const SH = { open: false, id: null, date: null, catId: null, itemId: null, amount: '', memo: '', step: 'cat' };
+  const SH = { open: false, id: null, date: null, catId: null, itemId: null, amount: '', neg: false, memo: '', step: 'cat' };
 
   function openSheet(t) {
     if (S.view !== 'me') return;
     Object.assign(SH, t
-      ? { open: true, id: t.id, date: t.date, catId: t.categoryId, itemId: t.itemId, amount: String(t.amount), memo: t.memo, step: 'amount' }
-      : { open: true, id: null, date: defaultDateForMonth(), catId: null, itemId: null, amount: '', memo: '', step: 'cat' });
+      ? { open: true, id: t.id, date: t.date, catId: t.categoryId, itemId: t.itemId, amount: String(Math.abs(t.amount)), neg: t.amount < 0, memo: t.memo, step: 'amount' }
+      : { open: true, id: null, date: defaultDateForMonth(), catId: null, itemId: null, amount: '', neg: false, memo: '', step: 'cat' });
     $('#sheet').hidden = false;
     document.body.classList.add('sheet-open');
     renderSheet();
@@ -562,8 +577,10 @@
         `<button type="button" class="pick ${x.id === SH.itemId ? 'on' : ''}" data-item="${x.id}"><b>${x.no}</b><span>${esc(x.name)}</span>${x.excluded ? '<em class="tag">対象外</em>' : ''}</button>`).join('') + '</div>';
     } else {
       const isIncome = c && c.kind === 'income';
+      const kindLabel = isIncome ? (SH.neg ? '収入のマイナス' : '収入') : (SH.neg ? '戻り（財布に戻ったお金）' : '支出');
       body.innerHTML = `
-        <div class="amount-display ${isIncome ? 'income' : ''}"><small>${isIncome ? '収入' : '支出'}</small><span id="sh-amount">${SH.amount ? yen(Number(SH.amount)) : '0'}</span><small>円</small></div>
+        <div class="amount-display ${(isIncome ? !SH.neg : SH.neg) ? 'income' : ''}"><small>${kindLabel}</small><span id="sh-amount">${SH.neg ? '−' : ''}${SH.amount ? yen(Number(SH.amount)) : '0'}</span><small>円</small></div>
+        <button type="button" class="neg-toggle ${SH.neg ? 'on' : ''}" id="sh-neg" aria-pressed="${SH.neg}">${isIncome ? '− マイナスにする' : '− 戻り（立て替えの回収など）'}</button>
         <input class="sh-memo" id="sh-memo" placeholder="備考（なくても可）" autocomplete="off">
         <div class="keypad">
           ${['7', '8', '9', '4', '5', '6', '1', '2', '3', '00', '0', '⌫'].map((k) => `<button type="button" data-key="${k}" class="${k === '⌫' ? 'bs' : ''}">${k}</button>`).join('')}
@@ -578,11 +595,11 @@
     else if ((SH.amount + k).length <= 9) SH.amount = String(Number(SH.amount + k) || '');
     if (SH.amount === '0') SH.amount = '';
     const el = $('#sh-amount');
-    if (el) el.textContent = SH.amount ? yen(Number(SH.amount)) : '0';
+    if (el) el.textContent = (SH.neg ? '−' : '') + (SH.amount ? yen(Number(SH.amount)) : '0');
   }
 
   function saveSheet() {
-    const amount = Number(SH.amount);
+    const amount = (SH.neg ? -1 : 1) * Number(SH.amount);
     if (!SH.catId) { SH.step = 'cat'; renderSheet(); return; }
     if (!SH.itemId) { SH.step = 'item'; renderSheet(); return; }
     if (!amount) { shake($('#sh-amount')); return; }
@@ -628,6 +645,9 @@
         SH.itemId = b.dataset.item; SH.step = 'amount'; renderSheet();
       } else if (b.dataset.key) {
         sheetKey(b.dataset.key);
+      } else if (b.id === 'sh-neg') {
+        SH.memo = ($('#sh-memo') || {}).value ?? SH.memo;
+        SH.neg = !SH.neg; renderSheet();
       } else if (b.id === 'sh-save') {
         saveSheet();
       }
@@ -651,6 +671,7 @@
     } else if (SH.step === 'amount') {
       if (n !== null) { e.preventDefault(); sheetKey(String(n)); }
       else if (e.key === 'Backspace') { e.preventDefault(); sheetKey('⌫'); }
+      else if (e.key === '-') { e.preventDefault(); SH.neg = !SH.neg; renderSheet(); }
     }
   }
 
