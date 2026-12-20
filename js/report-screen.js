@@ -217,7 +217,7 @@ const ReportScreen = (() => {
         <td class="num rp-total ${r.total < 0 ? 'neg' : ''} ${r.type === 'net' && r.total > 0 ? 'pos' : ''} ${share(r) ? 'bar' : ''}"${share(r)}>${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${r.type !== 'net' && ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
       </tr>`;
     }).join('') + memoRow();
-    $('#rp-table').className = 'rp-table unit-' + R.unit + (R.compare && R.unit === 'month' ? ' compare' : '');
+    $('#rp-table').className = 'rp-table unit-' + R.unit + ' axis-' + R.axis + (R.compare && R.unit === 'month' ? ' compare' : '');
     $('#rp-table').innerHTML = head + '<tbody>' + body + '</tbody>';
     const sel = document.querySelector('#rp-table tr.sel');
     if (sel) sel.scrollIntoView({ block: 'nearest' });

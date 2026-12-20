@@ -484,7 +484,7 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 .rp-table thead th.sun { color: #ffb4b4; }
 .rp-table thead th.sat { color: #b4ccff; }
 .rp-table thead th.now { background: var(--accent); color: #fff; box-shadow: inset 0 -3px 0 #5eead4; }
-.rp-table td.now { background-color: var(--now-bg); }
+.rp-table td.now { background-image: linear-gradient(var(--now-bg), var(--now-bg)); }
 .rp-table .rp-name {
   position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; font-weight: 400;
   min-width: 190px; border-right: 1px solid var(--line);
@@ -498,7 +498,7 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 .rp-table td.rp-total.bar { position: relative; }
 .rp-table.compare td.rp-total.bar::after { display: none; }
 .rp-table td.rp-total.bar::after {
-  content: ""; position: absolute; left: 8px; bottom: 4px; height: 3px; border-radius: 2px;
+  content: ""; position: absolute; left: 8px; bottom: 2px; height: 3px; border-radius: 2px;
   width: calc((100% - 16px) * var(--w) / 100); background: var(--k, var(--accent)); opacity: .55;
 }
 /* 収入・支出の見出しの帯 */
@@ -536,6 +536,20 @@ tr.rp-cat, tr.rp-item, tr.rp-sum, tr.rp-net { cursor: pointer; }
 .rp-table tr.sel td, .rp-table tr.sel th.rp-name { background: #d6ece8 !important; color: var(--text) !important; }
 .rp-table tr.sel th.rp-name { box-shadow: inset 4px 0 0 var(--accent); }
 .rp-table td.neg { color: var(--neg); }
+/* 内訳別: 分類の行を小計の見出しにして、内訳のまとまりごとに区切る */
+.rp-table.axis-item tr.rp-cat th, .rp-table.axis-item tr.rp-cat td {
+  background-color: var(--k-soft); font-weight: 700; height: 34px;
+  border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line);
+}
+.rp-table.axis-item tr.rp-cat th.rp-name { box-shadow: inset 4px 0 0 var(--k); color: var(--k); }
+.rp-table.axis-item tr.rp-cat td.rp-total { background-color: var(--k-sum); }
+.rp-table.axis-item tr.rp-section + tr.rp-cat th, .rp-table.axis-item tr.rp-section + tr.rp-cat td { border-top: 0; }
+.rp-table.axis-item tr.rp-item th, .rp-table.axis-item tr.rp-item td { background-color: var(--surface); font-size: 13.5px; height: 31px; }
+.rp-table.axis-item tr.rp-item .rp-name { padding-left: 30px; color: #3d444b; }
+.rp-table.axis-item tr.rp-item .rp-name::before { content: "└"; color: var(--line-strong); margin-right: 6px; }
+.rp-table.axis-item tr.rp-item td { color: var(--text); }
+.rp-table.axis-item tr.rp-item td.rp-total { background-color: #f6f7f8; }
+.rp-table.axis-item tbody tr.rp-item:hover td, .rp-table.axis-item tbody tr.rp-item:hover th.rp-name { background-color: #f1f5f5; }
 .fam-only[hidden] { display: none !important; }
 
 /* ═════════ スマホ（幅 767px まで） ═════════ */
