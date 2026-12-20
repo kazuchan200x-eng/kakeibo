@@ -70,9 +70,30 @@ const Sync = (() => {
       const sent = new Map(txs.map((t) => [t.id, t.updatedAt]));
       const masterSentAt = master ? master.updatedAt : null;
 
-      const d = await call({ action: 'sync', deviceId: Store.device.deviceId, since: s.since || 0, txs, master });
+      // 口座・カードの明細と設定（追加仕様書 9章）。財布の明細とは別の受け取り番号（bsince）で受け取る
+      const B = BankStore.sync;
+      const btxs = BankStore.pendingTxs();
+      const bsent = new Map(btxs.map((t) => [t.id, t.updatedAt]));
+      const bconf = B.confPending || !B.since ? BankStore.conf : null;
+      const bconfSentAt = bconf ? bconf.updatedAt : null;
+
+      const d = await call({ action: 'sync', deviceId: Store.device.deviceId, since: s.since || 0, txs, master, bsince: B.since || 0, btxs, bconf });
 
       Store.clearPending(sent);
+      let bn = 0, bconfChanged = false;
+      if (d.bank === 1) {
+        // 口座に対応した GAS
+        BankStore.clearPending(bsent);
+        if (bconf && BankStore.conf.updatedAt === bconfSentAt) BankStore.setSync({ confPending: false });
+        bn = BankStore.applyRemote(d.btxs || []);
+        if (d.bconf && (!BankStore.conf.updatedAt || d.bconf.updatedAt > BankStore.conf.updatedAt)) {
+          BankStore.applyRemoteConf(d.bconf);
+          bconfChanged = true;
+        }
+        BankStore.setSync({ since: d.seq, serverOld: false });
+      } else if (!B.serverOld) {
+        BankStore.setSync({ serverOld: true }); // GAS が古い（口座の明細は端末に残し、あとで送る）
+      }
       if (master && Store.master.updatedAt === masterSentAt) Store.setSync({ masterPending: false });
       const n = Store.applyRemote(d.txs || []);
       let masterChanged = false;
@@ -82,7 +103,7 @@ const Sync = (() => {
       }
       Store.setSync({ since: d.seq, lastSyncAt: new Date().toISOString(), lastError: null });
       setState('idle');
-      if (n || masterChanged) window.dispatchEvent(new CustomEvent('kakeibo:remote-change', { detail: { txs: n, master: masterChanged } }));
+      if (n || masterChanged || bn || bconfChanged) window.dispatchEvent(new CustomEvent('kakeibo:remote-change', { detail: { txs: n + bn, master: masterChanged, bank: bn || bconfChanged } }));
     } catch (e) {
       Store.setSync({ lastError: e.message });
       setState(navigator.onLine ? 'error' : 'offline');
@@ -106,7 +127,7 @@ const Sync = (() => {
   function renderStatus() {
     const el = document.getElementById('sync');
     if (!el) return;
-    const n = Store.pendingCount();
+    const n = Store.pendingCount() + BankStore.pendingCount();
     const wait = n ? `（送信待ち ${n}件）` : '';
     let text, cls;
     if (!configured()) { text = '● 端末内に保存（同期なし）'; cls = 'off'; }

@@ -719,9 +719,10 @@
     if (S.screen === name) { if (name === 'input') focusHome(); return; }
     if (S.screen === 'master' && !(await MasterScreen.confirmLeave())) return;
     S.screen = name;
-    ['input', 'report', 'master', 'settings'].forEach((n) => { $('#screen-' + n).hidden = n !== name; });
+    ['input', 'bank', 'report', 'master', 'settings'].forEach((n) => { $('#screen-' + n).hidden = n !== name; });
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.screen === name));
-    $('#screen-name').textContent = { input: '入力', report: '集計', master: '分類設定', settings: '設定' }[name];
+    $('#screen-name').textContent = { input: '入力', bank: '口座', report: '集計', master: '分類設定', settings: '設定' }[name];
+    if (name === 'bank') BankScreen.open();
     if (name === 'input') { refreshEntryLabels(); render(); focusHome(); }
     if (name === 'master') MasterScreen.open();
     if (name === 'report') ReportScreen.open();
@@ -739,6 +740,7 @@
     render();
     if (S.screen === 'input') focusHome();
     if (S.screen === 'report') ReportScreen.refresh();
+    if (S.screen === 'bank') BankScreen.refresh();
   }
   function moveMonth(n) {
     S.month = addMonths(S.month, n);
@@ -758,10 +760,12 @@
       if (e.key === 'F2' || alt === 1) return go(() => showScreen('input'));
       if (e.key === 'F3' || alt === 2) return go(() => setView(S.view === 'me' ? 'family' : 'me'));
       if (e.key === 'F4' || alt === 3) return go(() => showScreen('report'));
+      if (e.key === 'F6' || alt === 6) return go(() => showScreen('bank'));
       if (e.key === 'F8' || alt === 4) return go(() => showScreen('master'));
       if (e.key === 'F9' || alt === 5) return go(() => showScreen('settings'));
       if (S.screen === 'master') { MasterScreen.keydown(e); return; }
       if (S.screen === 'report') { ReportScreen.keydown(e); return; }
+      if (S.screen === 'bank') { BankScreen.keydown(e); return; }
       if (S.screen !== 'input') return;
       if (e.key === 'PageUp' || e.key === 'PageDown') return go(() => moveMonth(e.key === 'PageUp' ? -1 : 1));
 
@@ -796,14 +800,14 @@
         .then((ok) => { if (ok) { Store.removeSamples(); S.undo = []; render(); toast('見本の明細を消しました'); } });
     });
     $('#btn-clear').addEventListener('click', () => {
-      const n = Store.pendingCount();
+      const n = Store.pendingCount() + BankStore.pendingCount();
       const msg = Sync.configured()
         ? `<p>この端末の明細を消して、スプレッドシートから受け取り直します。</p>${n ? `<p class="neg">まだ送っていない明細 ${n}件 は失われます。</p>` : ''}<p>よろしいですか？</p>`
         : '<p>この端末の明細をすべて消します。元に戻せません。よろしいですか？</p>';
       modal(msg, [{ label: '消す', value: true, cls: 'danger' }, { label: 'やめる', value: false }])
         .then((ok) => {
           if (!ok) return;
-          Store.clearAll(); S.undo = []; clearEntry(); render(); toast('消しました');
+          Store.clearAll(); BankStore.clearAll(); S.undo = []; clearEntry(); render(); toast('消しました');
           if (Sync.configured()) Sync.run();
         });
     });
@@ -821,7 +825,8 @@
     if (!Sync.configured()) lines.push('<span class="muted">まだ設定されていません。この端末の中だけに保存しています。</span>');
     else {
       lines.push(`最後に同期した時刻: <b>${s.lastSyncAt ? new Date(s.lastSyncAt).toLocaleString('ja-JP') : 'まだ'}</b>`);
-      lines.push(`送信待ち: <b>${Store.pendingCount()}件</b>`);
+      lines.push(`送信待ち: <b>${Store.pendingCount() + BankStore.pendingCount()}件</b>`);
+      if (BankStore.sync.serverOld) lines.push('<span class="neg">⚠ スプレッドシート側（GAS）のコードが古いため、口座・カードの明細を送れません。初期設定ガイドの手順で GAS のコードを入れ替えてください</span>');
       if (s.lastError && Sync.state === 'error') lines.push(`<span class="neg">⚠ ${esc(s.lastError)}</span>`);
     }
     box.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
@@ -852,6 +857,7 @@
       btn.textContent = '確かめています…';
       try {
         await Sync.ping(u, k);
+        if (u !== Store.sync.url) BankStore.resetSyncTarget();
         Store.resetSyncTarget(u, k);
         toast('つながりました。同期します');
         await Sync.run();
@@ -870,6 +876,7 @@
       refreshEntryLabels();
       render();
       if (S.screen === 'report') ReportScreen.refresh();
+      if (S.screen === 'bank') BankScreen.refresh();
       if (e.detail && e.detail.txs) toast(`ほかの端末の変更を ${e.detail.txs}件 受け取りました`);
     });
   }
@@ -880,7 +887,23 @@
       PEOPLE.map((p, i) => ({ label: `<b>${i + 1}</b> ${esc(p)}`, value: p, key: i + 1 })), { keys: true, noCancel: true });
   }
 
+  /** 財布の「口座引出し」を対象外にする（追加仕様書 4.2。分類設定は家族共通なので、一度だけ） */
+  function migrateWithdrawal() {
+    const m = Store.master;
+    if (m.flags && m.flags.withdrawalExcluded) return;
+    // 同期している端末では、スプレッドシートの分類設定を受け取ってから直す（初期の分類設定で上書きしないように）
+    if (Sync.configured() && !Store.sync.since) return;
+    const next = JSON.parse(JSON.stringify(m));
+    const c1 = next.categories.find((c) => c.id === 'c1');
+    const w = c1 && c1.items.find((i) => i.id === 'c1-1');
+    if (w) w.excluded = true;
+    next.flags = Object.assign({}, next.flags, { withdrawalExcluded: true });
+    Store.saveMaster(next);
+  }
+
   async function init() {
+    migrateWithdrawal();
+    window.addEventListener('kakeibo:sync-status', () => { if (Sync.state === 'idle') migrateWithdrawal(); });
     bindEntry();
     bindRows();
     bindSheet();
@@ -898,7 +921,7 @@
   }
 
   // 分類設定画面（master-screen.js）から使う道具
-  window.App = { modal, toast, esc, digitOf, isNarrow, view: () => S.view, me, refresh: () => { refreshEntryLabels(); render(); } };
+  window.App = { modal, toast, esc, digitOf, isNarrow, view: () => S.view, me, refresh: () => { refreshEntryLabels(); render(); }, showScreen, parseDateInput, fmtDate, dowClass };
 
   init();
 })();

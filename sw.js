@@ -1,6 +1,6 @@
 // Service Worker — 圏外でもアプリを開けるよう、アプリのファイルを端末にしまっておく
 // アプリのファイルを直したら VERSION を上げる（上げると、各端末に「新しい版があります」と出る）
-const VERSION = '2026-12-18.9';
+const VERSION = '2026-12-20.1';
 const CACHE = 'kakeibo-' + VERSION;
 const DEV = ['localhost', '127.0.0.1'].includes(self.location.hostname);
 
@@ -17,6 +17,10 @@ const FILES = [
   'js/app.js',
   'js/master-screen.js',
   'js/report-screen.js',
+  'js/bank-import.js',
+  'js/bank-master.js',
+  'js/bank-store.js',
+  'js/bank-screen.js',
   'js/pwa.js',
   'icons/icon-192.png',
   'icons/icon-512.png',

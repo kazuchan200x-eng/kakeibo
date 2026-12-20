@@ -34,9 +34,10 @@
       <a href="#fix">3. 直す・消す</a>
       <a href="#family">4. 家族全体を見る</a>
       <a href="#report">5. 集計する</a>
-      <a href="#master">6. 分類と内訳を変える</a>
-      <a href="#sync">7. 同期とオフライン</a>
-      <a href="#trouble">8. 困ったとき</a>
+      <a href="#bank">6. 口座・カード</a>
+      <a href="#master">7. 分類と内訳を変える</a>
+      <a href="#sync">8. 同期とオフライン</a>
+      <a href="#trouble">9. 困ったとき</a>
       <a href="#keys" class="pc">キーの一覧</a>
     </nav>
 
@@ -58,7 +59,7 @@
           <div class="mk-row mk-entry pc">日付｜分類｜内訳｜金額｜備考　← ここに入力</div>
           <div class="mk-row mk-list">明細の一覧（新しい順）</div>
           <div class="mk-row mk-list">…</div>
-          <div class="mk-bottom"><span class="mk-toggle"><i>自分</i>家族全体</span><span class="pc">F2 入力　F4 集計　F8 分類　F9 設定</span><span class="touch">入力　集計　分類　設定</span></div>
+          <div class="mk-bottom"><span class="mk-toggle"><i>自分</i>家族全体</span><span class="pc">F2 入力　F4 集計　F6 口座　F8 分類　F9 設定</span><span class="touch">入力　集計　口座　分類　設定</span></div>
         </div>
         <ul class="g-notes">
           <li><b>右上</b>：記入者、同期のようす、<b>？</b>（この使い方）</li>
@@ -171,14 +172,36 @@
         <tr><th>前・次の期間</th><td><span class="pc"><kbd>PageUp</kbd> / <kbd>PageDown</kbd></span><span class="touch">上の ◀ ▶</span></td></tr>
         <tr><th>内訳を開く</th><td><span class="pc">分類の行で <kbd>→</kbd> か <kbd>Enter</kbd>、閉じるのは <kbd>←</kbd></span><span class="touch">分類の行を押す</span></td></tr>
         <tr><th>記入者をしぼる</th><td>「家族全体」のとき、全員 / 和 / 智 を選べます<span class="pc">（<kbd>K</kbd>）</span></td></tr>
+        <tr><th>財布＋口座 / 財布だけ</th><td>銀行口座・カードの明細も合わせるかどうか<span class="pc">（<kbd>G</kbd>）</span>。初めは「財布＋口座」です。</td></tr>
+        <tr><th>前年と比べる</th><td>月別のとき「前年と比べる」<span class="pc">（<kbd>C</kbd>）</span>。各月の金額の下に、前年の同じ月の金額と前年比（%）が小さく出ます。</td></tr>
+        <tr><th>月の備考</th><td>表のいちばん下の「備考」の欄を押すと書けます<span class="pc">（<kbd>N</kbd>）</span>。例: 自動車税、ノートPC。家族共通です。</td></tr>
+        <tr><th>明細の一覧</th><td>表の金額を押すと、その金額のもとになった明細（日付・財布か口座か・摘要・金額）が出ます。</td></tr>
+        <tr class="pc"><th>印刷</th><td>「印刷」ボタン（<kbd>P</kbd>）。A4 横1枚に1年分が入ります。印刷の画面で「横」を選んでください。</td></tr>
         <tr><th>CSV に書き出す</th><td>「CSV に書き出す」ボタン<span class="pc">（<kbd>E</kbd>）</span>。エクセルで開けます。</td></tr>
       </table>
-      <p class="note">「自分」で開くと自分の分だけ、「家族全体」で開くと家族の分をまとめて集計します。<span class="tag">対象外</span> の明細は数えません。</p>
+      <p class="note">「自分」で開くと自分の分だけ、「家族全体」で開くと家族の分をまとめて集計します。<span class="tag">対象外</span> の明細と、まだ銀行の引き落としと結びついていないカードの明細（照合待ち）は数えません。分類のない口座の明細があると、表の上にお知らせが出ます。</p>
     </section>
 
-    <!-- 6 -->
+    <!-- 6 口座・カード -->
+    <section class="g-sec" id="bank">
+      <h2><span class="num">6</span>口座・カード</h2>
+      <p>下の<b>「口座」</b><span class="pc">（<kbd>F6</kbd>）</span>を押します。銀行口座の入出金と、クレジットカードの明細を見たり、分類を付けたりします。<b>自分の口座・カードだけ</b>が出ます（家族全体の表示では、見るだけです）。</p>
+      <table class="g-table">
+        <tr class="pc"><th>取り込む</th><td>銀行・カード会社のサイトから明細の CSV を保存して、「取り込み」（<kbd>Ctrl</kbd>+<kbd>O</kbd>）で選びます。ファイルを画面に落としても取り込めます。いくつかまとめて選べます。<br>確認の画面で、口座・カードが合っているか見て「取り込む」。同じ明細がもう入っていれば、とばします。</td></tr>
+        <tr class="touch"><th>取り込む</th><td>取り込みはパソコンでします。取り込んだ明細は、同期で iPhone・iPad にも届きます。</td></tr>
+        <tr><th>分類を付ける</th><td><span class="pc">行を選んで数字キーを2回（分類 → 内訳）。</span><span class="touch">行を押して「分類を付ける」。</span>付けた分類は覚えて、次からは自動で付きます（<span class="tag">自動</span> の印）。同じ摘要の明細がほかにあれば、まとめて付けられます。</td></tr>
+        <tr><th>カードの明細</th><td>カードの明細を取り込むと、銀行の引き落としの行（同じ月・同じ金額）と自動で結びつき、引き落としの行の下にカードの明細が並びます。集計では、引き落としの日の月にカードの明細ごとに数えます。結びつかないときは、行で「カードの明細と結びつける」。</td></tr>
+        <tr><th>分ける</th><td>1行をいくつかの分類に分けられます（例: 電気・ガスがまとめて引き落とされたとき）。<span class="pc">行で <kbd>Enter</kbd> →</span><span class="touch">行を押して</span>「いくつかの分類に分ける」。</td></tr>
+        <tr><th>手で入れる</th><td>CSV のない口座・カード（ENEOS など）は「手入力」<span class="pc">（<kbd>Ins</kbd>）</span>で入れます。</td></tr>
+        <tr><th>残高</th><td>口座の残高を出し、CSV の残高と合っているかを確かめます。合わないときは ⚠ が出ます（取り込みもれなど）。</td></tr>
+        <tr><th>口座の設定</th><td>口座・カードの名前、引き落とし口座、取り込み開始の月などを決めます。取り込んだ回ごとに消す（やり直す）こともできます。</td></tr>
+      </table>
+      <p class="note">振替・PayPay のチャージ・ATM の引き出しは <span class="tag">対象外</span> にします（引き出したお金は、財布の方で使った分を付けます）。口座番号・カード番号は家計簿に残りません。</p>
+    </section>
+
+    <!-- 7 -->
     <section class="g-sec" id="master">
-      <h2><span class="num">6</span>分類と内訳を変える</h2>
+      <h2><span class="num">7</span>分類と内訳を変える</h2>
       <p>下の<b>「分類」</b><span class="pc">（<kbd>F8</kbd>）</span>を押します。分類と内訳の名前・番号は<b>家族共通</b>です。変えると、同期で家族の端末にも伝わります。</p>
       <ul class="g-tips">
         <li>分類は 1〜9 と 0 の10個まで、内訳は 1〜9 の9個まで作れます。</li>
@@ -193,9 +216,9 @@
       </div>
     </section>
 
-    <!-- 7 -->
+    <!-- 8 -->
     <section class="g-sec" id="sync">
-      <h2><span class="num">7</span>同期とオフライン</h2>
+      <h2><span class="num">8</span>同期とオフライン</h2>
       <p>付けた明細は、まずその端末に保存され、すぐに Google スプレッドシートへ送られます。家族のほかの端末にも、自動で届きます。</p>
       <table class="g-table">
         <tr><th><span class="chip ok">✓ 同期済 12:34</span></th><td>スプレッドシートと同じ内容です。</td></tr>
@@ -210,9 +233,9 @@
       </ul>
     </section>
 
-    <!-- 8 -->
+    <!-- 9 -->
     <section class="g-sec" id="trouble">
-      <h2><span class="num">8</span>困ったとき</h2>
+      <h2><span class="num">9</span>困ったとき</h2>
       <dl class="g-faq">
         <dt>家族が付けた明細が見えない</dt>
         <dd>「家族全体」に切り替えていますか？ それでも見えないときは、右上の同期の表示を押してください。家族の端末が「送信待ち」のままのこともあります。</dd>
@@ -238,6 +261,7 @@
         <tr><td><kbd>F2</kbd></td><td>入力</td></tr>
         <tr><td><kbd>F3</kbd></td><td>自分 / 家族全体の切替</td></tr>
         <tr><td><kbd>F4</kbd></td><td>集計</td></tr>
+        <tr><td><kbd>F6</kbd></td><td>口座・カード</td></tr>
         <tr><td><kbd>F8</kbd></td><td>分類設定</td></tr>
         <tr><td><kbd>F9</kbd></td><td>設定</td></tr>
         <tr><th colspan="2" class="sub">入力</th></tr>
@@ -256,7 +280,19 @@
         <tr><td><kbd>B</kbd> <kbd>U</kbd> <kbd>H</kbd></td><td>分類別・内訳別・人別</td></tr>
         <tr><td><kbd>→</kbd> <kbd>←</kbd></td><td>内訳を開く・閉じる</td></tr>
         <tr><td><kbd>K</kbd></td><td>記入者の切替（家族全体）</td></tr>
+        <tr><td><kbd>G</kbd></td><td>財布＋口座 / 財布だけ</td></tr>
+        <tr><td><kbd>C</kbd></td><td>前年と比べる</td></tr>
+        <tr><td><kbd>N</kbd></td><td>月の備考</td></tr>
+        <tr><td><kbd>P</kbd></td><td>印刷（A4 横）</td></tr>
         <tr><td><kbd>E</kbd></td><td>CSV に書き出す</td></tr>
+        <tr><th colspan="2" class="sub">口座・カード</th></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>行を選ぶ</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>口座・カードを切り替える</td></tr>
+        <tr><td><kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>前の月・次の月</td></tr>
+        <tr><td><kbd>数字</kbd></td><td>分類・内訳を付ける</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>そのほかの操作（分ける・結びつける・備考）</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>取り込み</td></tr>
+        <tr><td><kbd>Ins</kbd></td><td>手入力</td></tr>
         <tr><th colspan="2" class="sub">分類設定</th></tr>
         <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>選ぶ・分類と内訳を行き来</td></tr>
         <tr><td><kbd>Enter</kbd></td><td>名前を変える・追加</td></tr>

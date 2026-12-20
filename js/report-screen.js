@@ -11,6 +11,7 @@ const ReportScreen = (() => {
 
   const UNITS = { month: '月別', year: '年別', day: '日別' };
   const AXES = { cat: '分類別', item: '内訳別', who: '人別' };
+  const RANGES = { all: '財布＋口座', cash: '財布だけ' };
 
   const now = new Date();
   const R = {
@@ -19,6 +20,10 @@ const ReportScreen = (() => {
     year: now.getFullYear(), // 月別で見る年
     month: `${now.getFullYear()}-${pad(now.getMonth() + 1)}`, // 日別で見る月
     who: 'all', // 家族全体のときの絞り込み: 'all' | 記入者名
+    range: 'all', // 'all' 財布＋口座・カード / 'cash' 財布だけ（追加仕様書 8.1）
+    compare: false, // 前年と比べる（月別のとき。追加仕様書 8.2）
+    all: [], // 表のもとにした明細（金額を押したときの一覧に使う）
+    uncat: { n: 0, inAmt: 0, outAmt: 0 }, // 分類のない口座の明細（数えていない）
     expanded: new Set(), // 内訳を開いている分類の ID
     sel: -1,
     rows: [],
@@ -37,10 +42,19 @@ const ReportScreen = (() => {
 
   // ───────── 計算 ─────────
   function scopeTxs() {
+    const whoOk = (r) => (!isFamily() ? r === App.me() : R.who === 'all' || r === R.who);
     let list = Store.all();
-    if (!isFamily()) list = list.filter((t) => t.recorder === App.me());
-    else if (R.who !== 'all') list = list.filter((t) => t.recorder === R.who);
-    return list;
+    R.uncat = { n: 0, inAmt: 0, outAmt: 0 };
+    if (R.range === 'all') {
+      const b = BankStore.reportTxs();
+      list = list.concat(b.txs);
+      for (const u of b.uncategorized) {
+        if (!whoOk(u.owner)) continue;
+        R.uncat.n++;
+        if (u.t.dir === 'in') R.uncat.inAmt += u.t.amount; else R.uncat.outAmt += u.t.amount;
+      }
+    }
+    return list.filter((t) => whoOk(t.recorder));
   }
 
   function periods(list) {
@@ -64,8 +78,11 @@ const ReportScreen = (() => {
 
   function build() {
     const all = scopeTxs();
+    R.all = all;
     const ps = periods(all);
-    const keys = new Set(ps.map((p) => p.key));
+    const cmp = R.compare && R.unit === 'month';
+    const pps = cmp ? ps.map((p) => ({ key: `${R.year - 1}-${p.key.slice(5)}` })) : [];
+    const keys = new Set(ps.concat(pps).map((p) => p.key));
     const add = (map, id, k, v) => {
       let m = map.get(id);
       if (!m) { m = new Map(); map.set(id, m); }
@@ -85,12 +102,16 @@ const ReportScreen = (() => {
     }
 
     const row = (type, label, map, extra = {}) => {
-      const vals = ps.map((p) => (map ? map.get(p.key) || 0 : 0));
-      return { type, label, vals, total: vals.reduce((a, b) => a + b, 0), ...extra };
+      const get = (list) => list.map((p) => (map ? map.get(p.key) || 0 : 0));
+      const vals = get(ps);
+      const prev = cmp ? get(pps) : null;
+      return { type, label, vals, total: vals.reduce((a, b) => a + b, 0), prev, prevTotal: prev ? prev.reduce((a, b) => a + b, 0) : 0, ...extra };
     };
-    const netRow = (label, inc, exp) => {
-      const vals = ps.map((p) => ((inc && inc.get(p.key)) || 0) - ((exp && exp.get(p.key)) || 0));
-      return { type: 'net', label, vals, total: vals.reduce((a, b) => a + b, 0) };
+    const netRow = (label, inc, exp, extra = {}) => {
+      const get = (list) => list.map((p) => ((inc && inc.get(p.key)) || 0) - ((exp && exp.get(p.key)) || 0));
+      const vals = get(ps);
+      const prev = cmp ? get(pps) : null;
+      return { type: 'net', label, vals, total: vals.reduce((a, b) => a + b, 0), prev, prevTotal: prev ? prev.reduce((a, b) => a + b, 0) : 0, ...extra };
     };
     const kinds = [['income', '収入'], ['expense', '支出']];
     const rows = [];
@@ -99,11 +120,11 @@ const ReportScreen = (() => {
       const people = isFamily() && R.who === 'all' ? PEOPLE : [isFamily() ? R.who : App.me()];
       for (const [kind, name] of kinds) {
         rows.push({ type: 'section', label: name });
-        for (const p of people) rows.push(row('person', p, byWho.get(kind + ':' + p)));
-        if (people.length > 1) rows.push(row('sum', name + '合計', byKind.get(kind)));
+        for (const p of people) rows.push(row('person', p, byWho.get(kind + ':' + p), { who: p, kind }));
+        if (people.length > 1) rows.push(row('sum', name + '合計', byKind.get(kind), { kind }));
       }
       rows.push({ type: 'section', label: '収支（収入 − 支出）' });
-      for (const p of people) rows.push(netRow(p, byWho.get('income:' + p), byWho.get('expense:' + p)));
+      for (const p of people) rows.push(netRow(p, byWho.get('income:' + p), byWho.get('expense:' + p), { who: p }));
       if (people.length > 1) rows.push(netRow('合計', byKind.get('income'), byKind.get('expense')));
     } else {
       for (const [kind, name] of kinds) {
@@ -115,9 +136,9 @@ const ReportScreen = (() => {
             .filter((i) => !i.excluded && (!i.hidden || byItem.has(i.id)));
           const open = R.axis === 'item' || R.expanded.has(c.id);
           rows.push(row('cat', `${c.no} ${c.name}`, byCat.get(c.id), { catId: c.id, open, expandable: items.length > 0 && R.axis === 'cat' }));
-          if (open) for (const i of items) rows.push(row('item', `${i.no} ${i.name}`, byItem.get(i.id), { catId: c.id }));
+          if (open) for (const i of items) rows.push(row('item', `${i.no} ${i.name}`, byItem.get(i.id), { catId: c.id, itemId: i.id }));
         }
-        rows.push(row('sum', name + '合計', byKind.get(kind)));
+        rows.push(row('sum', name + '合計', byKind.get(kind), { kind }));
       }
       rows.push(netRow('収支（収入 − 支出）', byKind.get('income'), byKind.get('expense')));
     }
@@ -136,7 +157,7 @@ const ReportScreen = (() => {
   function title() {
     const period = R.unit === 'month' ? `${R.year}年` : R.unit === 'day' ? `${Number(R.month.slice(0, 4))}年${Number(R.month.slice(5))}月` : '全期間';
     const whom = isFamily() ? (R.who === 'all' ? '家族全体' : R.who) : App.me();
-    return { period, whom, text: `${period} ${UNITS[R.unit]} × ${AXES[R.axis]}（${whom}）` };
+    return { period, whom, text: `${period} ${UNITS[R.unit]} × ${AXES[R.axis]}（${whom}・${RANGES[R.range]}）` };
   }
 
   function seg(group, list, cur, keys) {
@@ -154,19 +175,30 @@ const ReportScreen = (() => {
         <h2>${t.period}</h2>
         <button type="button" class="nav" data-move="1" ${canMove ? '' : 'disabled'} aria-label="次の期間">▶</button>
       </div>
+      ${seg('range', RANGES, R.range, { all: 'G', cash: '' })}
       ${seg('unit', UNITS, R.unit, { month: 'M', year: 'Y', day: 'D' })}
       ${seg('axis', AXES, R.axis, { cat: 'B', item: 'U', who: 'H' })}
       ${fam ? seg('who', Object.fromEntries([['all', '全員'], ...PEOPLE.map((p) => [p, p])]), R.who, Object.fromEntries([['all', 'K'], ...PEOPLE.map((p) => [p, ''])])) : ''}
-      <button type="button" class="btn rp-csv" data-csv="1">CSV に書き出す <kbd class="pc-only">E</kbd></button>
+      <span class="rp-right">
+        ${R.unit === 'month' ? `<button type="button" class="btn ${R.compare ? 'primary' : ''}" data-compare="1">前年と比べる <kbd class="pc-only">C</kbd></button>` : ''}
+        <button type="button" class="btn pc-only" data-print="1">印刷 <kbd>P</kbd></button>
+        <button type="button" class="btn rp-csv" data-csv="1">CSV に書き出す <kbd class="pc-only">E</kbd></button>
+      </span>
     </div>
-    <div class="rp-caption">${t.text}　<span class="muted">対象外の明細は含みません</span></div>`;
+    <div class="rp-caption"><span class="print-only">ささおけの家計簿　</span>${t.text}${R.compare && R.unit === 'month' ? `　<span class="muted">小さい数字は ${R.year - 1}年（前年）と前年比</span>` : ''}　<span class="muted">対象外の明細${R.range === 'all' ? '・照合待ちのカード明細' : ''}は含みません</span>
+      ${R.range === 'all' && R.uncat.n ? `<button type="button" class="btn small rp-uncat" data-uncat="1">⚠ 分類のない口座の明細 ${R.uncat.n}件（入金 ${yen(R.uncat.inAmt)} / 出金 ${yen(R.uncat.outAmt)}）は含みません → 口座の画面で付ける</button>` : ''}
+      <span class="print-only muted">　印刷日 ${new Date().toLocaleDateString('ja-JP')}</span></div>`;
     $('#rp-controls').innerHTML = h;
     document.querySelectorAll('#screen-report .fam-only').forEach((el) => { el.hidden = !fam; });
   }
 
-  function cell(v, type) {
-    if (!v && type !== 'sum' && type !== 'net') return '<td class="num"></td>';
-    return `<td class="num ${v < 0 ? 'neg' : ''}">${yen(v)}</td>`;
+  /** 前年比（%）。前年が 0 やマイナスなら出さない */
+  const ratio = (v, p) => (p > 0 ? `${Math.round((v / p) * 100)}%` : '');
+  function cell(v, type, prev, j) {
+    const blank = !v && type !== 'sum' && type !== 'net';
+    const main = blank ? '' : yen(v);
+    const sub = prev == null || (!prev && !v) ? '' : `<small class="rp-prev">${prev ? yen(prev) : '—'}${ratio(v, prev) ? `<b>${ratio(v, prev)}</b>` : ''}</small>`;
+    return `<td class="num ${v < 0 ? 'neg' : ''} ${main ? 'has' : ''}" data-p="${j}">${main}${sub}</td>`;
   }
 
   function renderTable() {
@@ -183,14 +215,83 @@ const ReportScreen = (() => {
       const caret = r.expandable ? `<span class="caret">${r.open ? '▾' : '▸'}</span>` : (r.type === 'cat' ? '<span class="caret"></span>' : '');
       return `<tr class="rp-${r.type} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
         <th class="rp-name">${caret}${App.esc(r.label)}</th>
-        ${r.vals.map((v) => cell(v, r.type)).join('')}
-        <td class="num rp-total ${r.total < 0 ? 'neg' : ''}">${yen(r.total)}</td>
+        ${r.vals.map((v, j) => cell(v, r.type, r.prev ? r.prev[j] : null, j)).join('')}
+        <td class="num rp-total ${r.total < 0 ? 'neg' : ''}">${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
       </tr>`;
-    }).join('');
-    $('#rp-table').className = 'rp-table unit-' + R.unit;
+    }).join('') + memoRow();
+    $('#rp-table').className = 'rp-table unit-' + R.unit + (R.compare && R.unit === 'month' ? ' compare' : '');
     $('#rp-table').innerHTML = head + '<tbody>' + body + '</tbody>';
     const sel = document.querySelector('#rp-table tr.sel');
     if (sel) sel.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** 月ごとの備考の行（月別のときだけ。家族共通） */
+  function memoRow() {
+    if (R.unit !== 'month') return '';
+    return `<tr class="rp-memo"><th class="rp-name">備考 <small class="muted pc-only">N</small></th>${R.ps.map((p, j) => {
+      const m = BankStore.memo(p.key);
+      return `<td class="memo" data-memo="${p.key}" title="${App.esc(m || '押すと書けます')}">${App.esc(m)}</td>`;
+    }).join('')}<td class="rp-total"></td></tr>`;
+  }
+
+  async function editMemo(ym) {
+    if (!ym) {
+      const v = await App.modal('<h3>どの月の備考を書きますか？</h3>', R.ps.map((p, j) => ({ label: `${j + 1}月${BankStore.memo(p.key) ? '（あり）' : ''}`, value: p.key })).concat([{ label: 'やめる', value: false }]));
+      if (!v) return focus();
+      ym = v;
+    }
+    const cur = BankStore.memo(ym);
+    const ok = await App.modal(`<h3>${Number(ym.slice(0, 4))}年${Number(ym.slice(5))}月の備考</h3><p class="muted">家族で共通です（例: 自動車税、ノートPC）。空にすると消えます。</p>
+      <input id="rp-memo-in" class="bk-in" maxlength="40" value="${App.esc(cur)}">`, [{ label: '保存', value: true }, { label: 'やめる', value: false }]);
+    if (ok) { BankStore.setMemo(ym, document.getElementById('rp-memo-in').value.trim()); renderTable(); }
+    focus();
+  }
+
+  /** 金額を押したとき、そのもとになった明細を出す（追加仕様書 8.2） */
+  function detail(i, j) {
+    const r = R.rows[i];
+    const p = R.ps[j];
+    if (!r || !p) return;
+    const ok = (t) => {
+      if (keyOf(t) !== p.key) return false;
+      const f = findItem(t.itemId);
+      if (!f || f.i.excluded) return false;
+      if (r.type === 'cat') return f.c.id === r.catId;
+      if (r.type === 'item') return t.itemId === r.itemId;
+      if (r.type === 'person') return t.recorder === r.who && f.c.kind === r.kind;
+      if (r.type === 'sum') return f.c.kind === r.kind;
+      if (r.type === 'net') return !r.who || t.recorder === r.who;
+      return false;
+    };
+    const list = R.all.filter(ok).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    if (!list.length) return;
+    const fam = isFamily();
+    const lines = list.slice(0, 300).map((t) => {
+      const f = findItem(t.itemId);
+      const neg = r.type === 'net' && f.c.kind === 'expense';
+      const amt = neg ? -t.amount : t.amount;
+      const text = t.bank ? [t.text, t.memo].filter(Boolean).join(' / ') : t.memo || '';
+      return `<tr><td>${Number(t.date.slice(5, 7))}/${Number(t.date.slice(8))}${t.useDate && t.useDate !== t.date ? `<br><small class="muted">利用 ${Number(t.useDate.slice(5, 7))}/${Number(t.useDate.slice(8))}</small>` : ''}</td>
+        ${fam ? `<td>${App.esc(t.recorder)}</td>` : ''}<td>${App.esc(t.bank ? t.where : '財布')}</td>
+        <td>${App.esc(f.c.name)}<br><small class="muted">${App.esc(f.i.name)}</small></td><td>${App.esc(text)}</td><td class="num ${amt < 0 ? 'neg' : ''}">${yen(amt)}</td></tr>`;
+    }).join('');
+    const sum = list.reduce((s, t) => { const f = findItem(t.itemId); return s + (r.type === 'net' && f.c.kind === 'expense' ? -t.amount : t.amount); }, 0);
+    const when = R.unit === 'month' ? `${Number(p.key.slice(0, 4))}年${p.label}` : R.unit === 'day' ? `${Number(R.month.slice(5))}月${p.label}日` : p.label;
+    App.modal(`<h3>${App.esc(r.label)}　${when}</h3><p class="muted">${list.length}件　合計 <b>${yen(sum)}</b>円${list.length > 300 ? '（初めの300件だけ出しています）' : ''}</p>
+      <div class="bk-imp-wrap"><table class="bk-imp"><tr><th>日付</th>${fam ? '<th>人</th>' : ''}<th>財布・口座</th><th>分類</th><th>摘要・備考</th><th class="num">金額</th></tr>${lines}</table></div>`,
+    [{ label: '閉じる', value: true }]).then(focus);
+  }
+
+  /** A4 横1枚に収まる形で印刷する（追加仕様書 8.2） */
+  function print() {
+    const t = title();
+    const old = document.title;
+    document.title = `集計_${t.period}_${t.whom}`;
+    document.body.classList.add('print-report');
+    const done = () => { document.body.classList.remove('print-report'); document.title = old; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+    setTimeout(done, 1000);
   }
 
   function render() {
@@ -263,11 +364,15 @@ const ReportScreen = (() => {
     const t = title();
     const q = (v) => (/[",\r\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
     const nameHead = R.axis === 'who' ? '記入者' : R.axis === 'item' ? '分類・内訳' : '分類';
-    const lines = [[t.text], [nameHead, ...R.ps.map((p) => (R.unit === 'day' ? `${p.label}日(${p.sub})` : p.label)), '合計']];
+    const cmp = R.compare && R.unit === 'month';
+    const heads = R.ps.map((p) => (R.unit === 'day' ? `${p.label}日(${p.sub})` : p.label));
+    const lines = [[t.text], [nameHead, ...(cmp ? heads.flatMap((h) => [h, `${h}前年`, `${h}前年比`]) : heads), '合計', ...(cmp ? ['合計前年', '合計前年比'] : [])]];
     R.rows.forEach((r) => {
       if (r.type === 'section') lines.push([`【${r.label}】`]);
+      else if (cmp) lines.push([(r.type === 'item' ? '　' : '') + r.label, ...r.vals.flatMap((v, j) => [v, r.prev[j], ratio(v, r.prev[j])]), r.total, r.prevTotal, ratio(r.total, r.prevTotal)]);
       else lines.push([(r.type === 'item' ? '　' : '') + r.label, ...r.vals, r.total]);
     });
+    if (R.unit === 'month') lines.push(['備考', ...R.ps.flatMap((p) => (cmp ? [BankStore.memo(p.key), '', ''] : [BankStore.memo(p.key)]))]);
     const csv = '\uFEFF' + lines.map((l) => l.map(q).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
@@ -285,7 +390,9 @@ const ReportScreen = (() => {
     const byCode = {
       KeyM: () => setUnit('month'), KeyY: () => setUnit('year'), KeyD: () => setUnit('day'),
       KeyB: () => setAxis('cat'), KeyU: () => setAxis('item'), KeyH: () => setAxis('who'),
-      KeyK: cycleWho, KeyE: exportCsv,
+      KeyK: cycleWho, KeyE: exportCsv, KeyP: print, KeyN: () => editMemo(),
+      KeyC: () => { if (R.unit === 'month') { R.compare = !R.compare; render(); } },
+      KeyG: () => { R.range = R.range === 'all' ? 'cash' : 'all'; render(); },
     };
     if (byCode[e.code]) { e.preventDefault(); byCode[e.code](); return; }
     switch (e.key) {
@@ -307,18 +414,26 @@ const ReportScreen = (() => {
       if (!b || b.disabled) return;
       if (b.dataset.move) shift(Number(b.dataset.move));
       else if (b.dataset.csv) exportCsv();
+      else if (b.dataset.print) { print(); return; }
+      else if (b.dataset.compare) { R.compare = !R.compare; render(); }
+      else if (b.dataset.uncat) { App.showScreen('bank'); return; }
       else {
         const g = b.closest('[data-group]');
         if (g && g.dataset.group === 'unit') setUnit(b.dataset.v);
         if (g && g.dataset.group === 'axis') setAxis(b.dataset.v);
         if (g && g.dataset.group === 'who') setWho(b.dataset.v);
+        if (g && g.dataset.group === 'range') { R.range = b.dataset.v; render(); }
       }
       focus();
     });
     $('#rp-table').addEventListener('click', (e) => {
+      const mc = e.target.closest('td[data-memo]');
+      if (mc) { editMemo(mc.dataset.memo); return; }
       const tr = e.target.closest('tr[data-i]');
       if (!tr) return;
       R.sel = Number(tr.dataset.i);
+      const td = e.target.closest('td.has[data-p]');
+      if (td) { renderTable(); detail(R.sel, Number(td.dataset.p)); return; }
       if (R.rows[R.sel].type === 'cat' && R.rows[R.sel].expandable) toggle();
       else renderTable();
       focus();
