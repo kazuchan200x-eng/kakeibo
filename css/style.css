@@ -762,7 +762,11 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   body.print-report .rp-caption { font-size: 9pt; margin: 0 0 2mm; }
   body.print-report .rp-wrap { overflow: visible !important; border: 0; max-height: none !important; }
   body.print-report .rp-table { width: 100%; min-width: 0; font-size: var(--pr-fs, 7.5pt); line-height: 1.15; }
-  body.print-report .rp-table th, body.print-report .rp-table td { height: auto !important; padding: var(--pr-pad, 1px) 3px; position: static !important; border-bottom: 0.5pt solid #ccc; line-height: 1.15; }
+  body.print-report .rp-table th, body.print-report .rp-table td { height: auto !important; padding: var(--pr-pad, 1px) 3px; position: static !important; border-bottom: 0.5pt solid #ccc; line-height: 1.15 !important; }
+  /* 画面用の行ごとの文字の大きさ（内訳行 13.5px・合計 15px など）に負けないよう、印刷ではすべてのマスを同じ大きさにそろえる */
+  body.print-report .rp-table th, body.print-report .rp-table td { font-size: var(--pr-fs, 7.5pt) !important; }
+  body.print-report .rp-table .rp-item .rp-name, body.print-report .rp-table.axis-item tr.rp-item .rp-name { padding-left: 2.5em; }
+  body.print-report .rp-table.axis-item tr.rp-item .rp-name::before { margin-right: 2px; }
   body.print-report .rp-table thead th small { font-size: 0.8em; }
   body.print-report .rp-section th, body.print-report .rp-section td { font-size: var(--pr-fs, 7.5pt); height: auto !important; }
   body.print-report .rp-item .rp-name { padding-left: 2.5em; }
@@ -772,7 +776,7 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   body.print-report .rp-section th, body.print-report .rp-section td { border-top-width: 0; }
   body.print-report .rp-table * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.print-report .rp-prev { font-size: 0.8em; line-height: 1.1; }
-  body.print-report tr.rp-memo td.memo { font-size: 0.9em; max-width: none; line-height: 1.1; }
+  body.print-report .rp-table tr.rp-memo td.memo { font-size: calc(var(--pr-fs, 7.5pt) * 0.9) !important; max-width: none; line-height: 1.1 !important; }
   body.print-report .caret, body.print-report tr.rp-memo small { display: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
