@@ -468,36 +468,73 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
 }
 .rp-wrap:focus-visible { box-shadow: 0 0 0 2px var(--accent-soft); }
-.rp-table { border-collapse: separate; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 100%; }
-.rp-table th, .rp-table td { padding: 0 10px; height: 32px; white-space: nowrap; border-bottom: 1px solid #f0f1f3; }
-.rp-table thead th {
-  position: sticky; top: 0; z-index: 2; background: #f8f9fa; color: var(--muted); font-size: 12px; font-weight: 600;
-  border-bottom: 1px solid var(--line); height: 34px;
+.rp-table {
+  --inc: #1d5fd1; --inc-soft: #eef4ff; --inc-sum: #dfe9fd;
+  --exp: #c2410c; --exp-soft: #fff4ec; --exp-sum: #fde4d3;
+  --now-bg: rgba(15, 118, 110, .06);
+  border-collapse: separate; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 100%;
 }
-.rp-table thead th small { display: block; font-size: 10px; font-weight: 400; line-height: 1; }
+.rp-table th, .rp-table td { padding: 0 10px; height: 32px; white-space: nowrap; border-bottom: 1px solid #eef0f2; }
+.rp-table thead th {
+  position: sticky; top: 0; z-index: 2; background: #37414b; color: #e8ecef; font-size: 12px; font-weight: 600;
+  border-bottom: 0; height: 36px;
+}
+.rp-table thead th small { display: block; font-size: 10px; font-weight: 400; line-height: 1; opacity: .8; }
 .rp-table.unit-day thead th { line-height: 1.2; }
-.rp-table th.now { color: var(--accent); }
+.rp-table thead th.sun { color: #ffb4b4; }
+.rp-table thead th.sat { color: #b4ccff; }
+.rp-table thead th.now { background: var(--accent); color: #fff; box-shadow: inset 0 -3px 0 #5eead4; }
+.rp-table td.now { background-color: var(--now-bg); }
 .rp-table .rp-name {
   position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; font-weight: 400;
   min-width: 190px; border-right: 1px solid var(--line);
 }
-.rp-table thead .rp-name { z-index: 3; background: #f8f9fa; }
+.rp-table thead .rp-name { z-index: 3; background: #37414b; }
 .rp-table td.num, .rp-table th.num { text-align: right; min-width: 78px; }
 .rp-table.unit-day td.num, .rp-table.unit-day th.num { min-width: 64px; }
-.rp-table .rp-total { font-weight: 700; background: #fafbfb; border-left: 1px solid var(--line); }
-.rp-table thead .rp-total { background: #f1f3f4; }
-.rp-section th, .rp-section td { background: #f4f6f7 !important; font-size: 12px; font-weight: 700; color: var(--muted); height: 28px; }
+.rp-table .rp-total { font-weight: 700; background: #f6f7f8; border-left: 2px solid var(--line-strong); }
+.rp-table thead .rp-total { background: #222a31; color: #fff; }
+/* 合計の列: 収入（支出）合計のうちの割合を下に細い帯で出す */
+.rp-table td.rp-total.bar { position: relative; }
+.rp-table.compare td.rp-total.bar::after { display: none; }
+.rp-table td.rp-total.bar::after {
+  content: ""; position: absolute; left: 8px; bottom: 4px; height: 3px; border-radius: 2px;
+  width: calc((100% - 16px) * var(--w) / 100); background: var(--k, var(--accent)); opacity: .55;
+}
+/* 収入・支出の見出しの帯 */
+.rp-section th, .rp-section td {
+  background: var(--k-soft) !important; color: var(--k); font-size: 13px; font-weight: 800; letter-spacing: .1em; height: 30px;
+  border-top: 10px solid var(--surface); border-bottom: 2px solid var(--k);
+}
+.rp-section th.rp-name { box-shadow: inset 4px 0 0 var(--k); padding-left: 14px; }
+tbody tr.rp-section:first-child th, tbody tr.rp-section:first-child td { border-top: 0; }
+tr.k-income { --k: var(--inc); --k-soft: var(--inc-soft); --k-sum: var(--inc-sum); }
+tr.k-expense { --k: var(--exp); --k-soft: var(--exp-soft); --k-sum: var(--exp-sum); }
 .rp-cat .rp-name { font-weight: 600; }
-.rp-item .rp-name { padding-left: 34px; color: var(--muted); }
+.rp-cat th, .rp-cat td { border-bottom-color: #e6e8eb; }
+.rp-item th, .rp-item td { height: 28px; font-size: 13px; background: #fbfbfc; border-bottom-color: #f2f3f5; }
+.rp-table .rp-item .rp-name { padding-left: 34px; color: var(--muted); background: #fbfbfc; }
 .rp-item td { color: #4b5258; }
+.rp-item td.rp-total { font-weight: 600; }
 .caret { display: inline-block; width: 16px; color: var(--muted); font-size: 11px; }
-tr.rp-sum th, tr.rp-sum td { font-weight: 700; }
-tr.rp-sum th, tr.rp-sum td { background: #f7f9f9; border-top: 1px solid var(--line); }
+/* 収入合計・支出合計 */
+.rp-table tr.rp-sum th, .rp-table tr.rp-sum td { font-weight: 800; height: 36px; background: var(--k-sum); color: var(--k); border-top: 1px solid var(--k); border-bottom: 0; }
+tr.rp-sum th.rp-name { box-shadow: inset 4px 0 0 var(--k); padding-left: 14px; }
+tr.rp-sum td.rp-total { background: var(--k); color: #fff; font-size: 15px; }
+/* 収支（収入 − 支出） */
+.rp-table tr.rp-net th, .rp-table tr.rp-net td {
+  font-weight: 800; height: 42px; font-size: 15px; background: #2b3138; color: #fff;
+  border-top: 10px solid var(--surface); border-bottom: 0;
+}
+tr.rp-net td.pos { color: #8fd3ff; }
+tr.rp-net td.neg { color: #ffa3a3 !important; }
+tr.rp-net td.rp-total { background: #15191d; font-size: 16px; }
 tr.rp-person th { font-weight: 600; }
-tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
-.rp-table tbody tr:hover td, .rp-table tbody tr:hover th.rp-name { background-color: #f6f8f8; }
-.rp-table tr.sel td, .rp-table tr.sel th.rp-name { background: #d6ece8 !important; }
-.rp-table tr.sel th.rp-name { box-shadow: inset 3px 0 0 var(--accent); }
+tr.rp-cat, tr.rp-item, tr.rp-sum, tr.rp-net { cursor: pointer; }
+.rp-table tbody tr.rp-cat:hover td, .rp-table tbody tr.rp-cat:hover th.rp-name,
+.rp-table tbody tr.rp-item:hover td, .rp-table tbody tr.rp-item:hover th.rp-name { background-color: #f1f5f5; }
+.rp-table tr.sel td, .rp-table tr.sel th.rp-name { background: #d6ece8 !important; color: var(--text) !important; }
+.rp-table tr.sel th.rp-name { box-shadow: inset 4px 0 0 var(--accent); }
 .rp-table td.neg { color: var(--neg); }
 .fam-only[hidden] { display: none !important; }
 
@@ -707,6 +744,8 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
 .rp-table.compare th, .rp-table.compare td { height: 40px; }
 .rp-prev { display: block; font-size: 10px; font-weight: 400; color: var(--muted); line-height: 1.15; }
 .rp-prev b { font-weight: 600; margin-left: 4px; color: #4b5258; }
+tr.rp-sum .rp-prev, tr.rp-sum .rp-prev b { color: inherit; opacity: .75; }
+tr.rp-net .rp-prev, tr.rp-net .rp-prev b { color: rgba(255, 255, 255, .7); }
 .rp-table td.has { cursor: zoom-in; }
 .rp-table td.has:hover { text-decoration: underline; }
 tr.rp-memo th, tr.rp-memo td { background: #fffdf3; border-top: 1px solid var(--line); height: 36px; }
@@ -731,6 +770,9 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   body.print-report .rp-table td.num, body.print-report .rp-table th.num { min-width: 0; }
   body.print-report .rp-table .rp-name { min-width: 0; max-width: none; }
   body.print-report .rp-table tr.sel td, body.print-report .rp-table tr.sel th.rp-name { background: transparent !important; box-shadow: none; }
+  body.print-report .rp-section th, body.print-report .rp-section td, body.print-report tr.rp-net th, body.print-report tr.rp-net td { border-top-width: 0; }
+  body.print-report .rp-table td.rp-total.bar::after { display: none; }
+  body.print-report .rp-table * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.print-report .rp-prev { font-size: 0.8em; line-height: 1.1; }
   body.print-report tr.rp-memo td.memo { font-size: 0.9em; max-width: none; line-height: 1.1; }
   body.print-report .caret, body.print-report tr.rp-memo small { display: none; }

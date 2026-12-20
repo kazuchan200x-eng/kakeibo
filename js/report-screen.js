@@ -110,18 +110,24 @@ const ReportScreen = (() => {
     const rows = [];
 
     for (const [kind, name] of kinds) {
-      rows.push({ type: 'section', label: name });
+      rows.push({ type: 'section', label: name, kind });
       for (const c of cats().filter((x) => x.kind === kind)) {
         const has = byCat.has(c.id);
         if (c.hidden && !has) continue; // 非表示で、明細もない分類は出さない
         const items = c.items.slice().sort((a, b) => a.no - b.no)
           .filter((i) => !i.excluded && (!i.hidden || byItem.has(i.id)));
         const open = R.axis === 'item' || R.expanded.has(c.id);
-        rows.push(row('cat', `${c.no} ${c.name}`, byCat.get(c.id), { catId: c.id, open, expandable: items.length > 0 && R.axis === 'cat' }));
-        if (open) for (const i of items) rows.push(row('item', `${i.no} ${i.name}`, byItem.get(i.id), { catId: c.id, itemId: i.id }));
+        rows.push(row('cat', `${c.no} ${c.name}`, byCat.get(c.id), { kind, catId: c.id, open, expandable: items.length > 0 && R.axis === 'cat' }));
+        if (open) for (const i of items) rows.push(row('item', `${i.no} ${i.name}`, byItem.get(i.id), { kind, catId: c.id, itemId: i.id }));
       }
       rows.push(row('sum', name + '合計', byKind.get(kind), { kind }));
     }
+    // 収支（収入合計 − 支出合計）を一番下に出す
+    const sumOf = (kind) => rows.find((r) => r.type === 'sum' && r.kind === kind);
+    const inc = sumOf('income'), exp = sumOf('expense');
+    const diff = (a, b) => (a && b ? a.map((v, j) => v - b[j]) : null);
+    const nv = diff(inc.vals, exp.vals), np = diff(inc.prev, exp.prev);
+    rows.push({ type: 'net', label: '収支', vals: nv, total: inc.total - exp.total, prev: np, prevTotal: inc.prevTotal - exp.prevTotal });
     R.rows = rows;
     R.ps = ps;
     if (R.sel >= rows.length || (R.sel >= 0 && rows[R.sel].type === 'section')) R.sel = firstSelectable();
@@ -174,11 +180,13 @@ const ReportScreen = (() => {
 
   /** 前年比（%）。前年が 0 やマイナスなら出さない */
   const ratio = (v, p) => (p > 0 ? `${Math.round((v / p) * 100)}%` : '');
-  function cell(v, type, prev, j) {
-    const blank = !v && type !== 'sum';
+  function cell(v, type, prev, j, now) {
+    const blank = !v && type !== 'sum' && type !== 'net';
     const main = blank ? '' : yen(v);
-    const sub = prev == null || (!prev && !v) ? '' : `<small class="rp-prev">${prev ? yen(prev) : '—'}${ratio(v, prev) ? `<b>${ratio(v, prev)}</b>` : ''}</small>`;
-    return `<td class="num ${v < 0 ? 'neg' : ''} ${main ? 'has' : ''}" data-p="${j}">${main}${sub}</td>`;
+    const rt = type === 'net' ? '' : ratio(v, prev); // 収支は前年比を出さない（マイナスをまたぐと意味がない）
+    const sub = prev == null || (!prev && !v) ? '' : `<small class="rp-prev">${prev ? yen(prev) : '—'}${rt ? `<b>${rt}</b>` : ''}</small>`;
+    const pos = type === 'net' && v > 0 ? 'pos' : '';
+    return `<td class="num ${v < 0 ? 'neg' : ''} ${pos} ${main && type !== 'net' ? 'has' : ''} ${now ? 'now' : ''}" data-p="${j}">${main}${sub}</td>`;
   }
 
   function renderTable() {
@@ -187,16 +195,26 @@ const ReportScreen = (() => {
     const thisKey = R.unit === 'month' ? `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
       : R.unit === 'year' ? String(now.getFullYear())
         : `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const nowJ = ps.findIndex((p) => p.key === thisKey);
+    const kindTotal = {};
+    for (const r of R.rows) if (r.type === 'sum') kindTotal[r.kind] = r.total;
+    /** 合計の列に、収入（支出）合計のうちの割合を細い帯で出す */
+    const share = (r) => {
+      if (r.type !== 'cat' && r.type !== 'item') return '';
+      const all = kindTotal[r.kind];
+      if (!(all > 0) || !(r.total > 0)) return '';
+      return ` style="--w:${Math.min(100, (r.total / all) * 100).toFixed(1)}" title="${r.kind === 'income' ? '収入' : '支出'}合計の ${Math.round((r.total / all) * 100)}%"`;
+    };
     const head = `<thead><tr><th class="rp-name">${nameHead}</th>`
       + ps.map((p) => `<th class="num ${p.dow === 0 ? 'sun' : p.dow === 6 ? 'sat' : ''} ${p.key === thisKey ? 'now' : ''}">${p.label}${p.sub ? `<small>${p.sub}</small>` : ''}</th>`).join('')
       + '<th class="num rp-total">合計</th></tr></thead>';
     const body = R.rows.map((r, i) => {
-      if (r.type === 'section') return `<tr class="rp-section"><th class="rp-name">${r.label}</th><td colspan="${ps.length + 1}"></td></tr>`;
+      if (r.type === 'section') return `<tr class="rp-section k-${r.kind}"><th class="rp-name">${r.label}</th><td colspan="${ps.length + 1}"></td></tr>`;
       const caret = r.expandable ? `<span class="caret">${r.open ? '▾' : '▸'}</span>` : (r.type === 'cat' ? '<span class="caret"></span>' : '');
-      return `<tr class="rp-${r.type} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
+      return `<tr class="rp-${r.type} ${r.kind ? 'k-' + r.kind : ''} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
         <th class="rp-name">${caret}${App.esc(r.label)}</th>
-        ${r.vals.map((v, j) => cell(v, r.type, r.prev ? r.prev[j] : null, j)).join('')}
-        <td class="num rp-total ${r.total < 0 ? 'neg' : ''}">${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
+        ${r.vals.map((v, j) => cell(v, r.type, r.prev ? r.prev[j] : null, j, j === nowJ)).join('')}
+        <td class="num rp-total ${r.total < 0 ? 'neg' : ''} ${r.type === 'net' && r.total > 0 ? 'pos' : ''} ${share(r) ? 'bar' : ''}"${share(r)}>${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${r.type !== 'net' && ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
       </tr>`;
     }).join('') + memoRow();
     $('#rp-table').className = 'rp-table unit-' + R.unit + (R.compare && R.unit === 'month' ? ' compare' : '');
@@ -205,12 +223,13 @@ const ReportScreen = (() => {
     if (sel) sel.scrollIntoView({ block: 'nearest' });
   }
 
+  const nowKey = () => `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
   /** 月ごとの備考の行（月別のときだけ。家族共通） */
   function memoRow() {
     if (R.unit !== 'month') return '';
     return `<tr class="rp-memo"><th class="rp-name">備考 <small class="muted pc-only">N</small></th>${R.ps.map((p, j) => {
       const m = BankStore.memo(p.key);
-      return `<td class="memo" data-memo="${p.key}" title="${App.esc(m || '押すと書けます')}">${App.esc(m)}</td>`;
+      return `<td class="memo ${p.key === nowKey() ? 'now' : ''}" data-memo="${p.key}" title="${App.esc(m || '押すと書けます')}">${App.esc(m)}</td>`;
     }).join('')}<td class="rp-total"></td></tr>`;
   }
 
@@ -363,7 +382,10 @@ const ReportScreen = (() => {
     const lines = [[t.text], [nameHead, ...(cmp ? heads.flatMap((h) => [h, `${h}前年`, `${h}前年比`]) : heads), '合計', ...(cmp ? ['合計前年', '合計前年比'] : [])]];
     R.rows.forEach((r) => {
       if (r.type === 'section') lines.push([`【${r.label}】`]);
-      else if (cmp) lines.push([(r.type === 'item' ? '　' : '') + r.label, ...r.vals.flatMap((v, j) => [v, r.prev[j], ratio(v, r.prev[j])]), r.total, r.prevTotal, ratio(r.total, r.prevTotal)]);
+      else if (cmp) {
+        const rt = r.type === 'net' ? () => '' : ratio;
+        lines.push([(r.type === 'item' ? '　' : '') + r.label, ...r.vals.flatMap((v, j) => [v, r.prev[j], rt(v, r.prev[j])]), r.total, r.prevTotal, rt(r.total, r.prevTotal)]);
+      }
       else lines.push([(r.type === 'item' ? '　' : '') + r.label, ...r.vals, r.total]);
     });
     if (R.unit === 'month') lines.push(['備考', ...R.ps.flatMap((p) => (cmp ? [BankStore.memo(p.key), '', ''] : [BankStore.memo(p.key)]))]);
