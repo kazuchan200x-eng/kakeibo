@@ -282,13 +282,30 @@ const ReportScreen = (() => {
     [{ label: '閉じる', value: true }]).then(focus);
   }
 
+  /** 行数に合わせて文字の大きさと行間を決め、A4 横（余白 8mm）の1枚に収める */
+  function fitPrint() {
+    const table = document.querySelector('#screen-report .rp-table') || document.querySelector('.rp-table');
+    if (!table) return;
+    const rows = table.querySelectorAll('tr').length;
+    // 使える高さ: 210mm − 余白 16mm − 表題 6mm − 予備（和文の行の高さ・罫線のずれ）＝ 約 173mm ≒ 490pt
+    const avail = 490;
+    const two = R.compare && R.unit === 'month'; // 前年の数字が下に付き2段になる
+    const lines = two ? 1.95 : 1;
+    const pad = rows > 45 ? 0 : 1; // 行が多いときは上下の余白をなくす（px）
+    const perRow = avail / Math.max(rows, 1) - pad * 2 * 0.75 - 0.5; // 0.5pt は罫線
+    const fs = Math.max(4, Math.min(7.5, perRow / (1.15 * lines)));
+    document.body.style.setProperty('--pr-fs', fs.toFixed(2) + 'pt');
+    document.body.style.setProperty('--pr-pad', pad + 'px');
+  }
+
   /** A4 横1枚に収まる形で印刷する（追加仕様書 8.2） */
   function print() {
     const t = title();
     const old = document.title;
     document.title = `集計_${t.period}_${t.whom}`;
+    fitPrint();
     document.body.classList.add('print-report');
-    const done = () => { document.body.classList.remove('print-report'); document.title = old; window.removeEventListener('afterprint', done); };
+    const done = () => { document.body.classList.remove('print-report'); document.body.style.removeProperty('--pr-fs'); document.body.style.removeProperty('--pr-pad'); document.title = old; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     window.print();
     setTimeout(done, 1000);

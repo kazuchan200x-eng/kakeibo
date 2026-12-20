@@ -709,13 +709,16 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   body.print-report .rp-line { display: none; }
   body.print-report .rp-caption { font-size: 9pt; margin: 0 0 2mm; }
   body.print-report .rp-wrap { overflow: visible !important; border: 0; max-height: none !important; }
-  body.print-report .rp-table { width: 100%; min-width: 0; font-size: 7.5pt; }
-  body.print-report .rp-table th, body.print-report .rp-table td { height: auto !important; padding: 1px 3px; position: static !important; border-bottom: 0.5pt solid #ccc; }
+  body.print-report .rp-table { width: 100%; min-width: 0; font-size: var(--pr-fs, 7.5pt); line-height: 1.15; }
+  body.print-report .rp-table th, body.print-report .rp-table td { height: auto !important; padding: var(--pr-pad, 1px) 3px; position: static !important; border-bottom: 0.5pt solid #ccc; line-height: 1.15; }
+  body.print-report .rp-table thead th small { font-size: 0.8em; }
+  body.print-report .rp-section th, body.print-report .rp-section td { font-size: var(--pr-fs, 7.5pt); height: auto !important; }
+  body.print-report .rp-item .rp-name { padding-left: 2.5em; }
   body.print-report .rp-table td.num, body.print-report .rp-table th.num { min-width: 0; }
   body.print-report .rp-table .rp-name { min-width: 0; max-width: none; }
   body.print-report .rp-table tr.sel td, body.print-report .rp-table tr.sel th.rp-name { background: transparent !important; box-shadow: none; }
-  body.print-report .rp-prev { font-size: 6pt; }
-  body.print-report tr.rp-memo td.memo { font-size: 6.5pt; max-width: none; }
+  body.print-report .rp-prev { font-size: 0.8em; line-height: 1.1; }
+  body.print-report tr.rp-memo td.memo { font-size: 0.9em; max-width: none; line-height: 1.1; }
   body.print-report .caret, body.print-report tr.rp-memo small { display: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
