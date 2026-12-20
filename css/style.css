@@ -13,6 +13,11 @@
   --sun: #c0262d;
   --sat: #1d5fd1;
   --warn-soft: #fff6db;
+  /* 収入（入金）は青、支出（出金）は橙。集計・口座の画面で共通 */
+  --inc: #1d5fd1; --inc-soft: #eef4ff; --inc-sum: #dfe9fd;
+  --exp: #c2410c; --exp-soft: #fff4ec; --exp-sum: #fde4d3;
+  --head-bg: #37414b; --head-fg: #e8ecef;
+  --rule: #e6e8eb;
   --radius: 8px;
   --cols: 104px 150px 170px 104px 104px 112px minmax(160px, 1fr);
   --cols-fam: 104px 60px 150px 170px 104px 104px 112px minmax(160px, 1fr);
@@ -469,12 +474,9 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 }
 .rp-wrap:focus-visible { box-shadow: 0 0 0 2px var(--accent-soft); }
 .rp-table {
-  --inc: #1d5fd1; --inc-soft: #eef4ff; --inc-sum: #dfe9fd;
-  --exp: #c2410c; --exp-soft: #fff4ec; --exp-sum: #fde4d3;
   --now-bg: rgba(15, 118, 110, .06);
   border-collapse: separate; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 100%;
 }
-.rp-table { --rule: #e6e8eb; }
 .rp-table th, .rp-table td { padding: 0 10px; height: 32px; white-space: nowrap; border-bottom: 1px solid var(--rule); }
 .rp-table thead th {
   position: sticky; top: 0; z-index: 2; background: #37414b; color: #e8ecef; font-size: 12px; font-weight: 600;
@@ -648,13 +650,19 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
 /* ── 口座の画面（追加仕様書 5章） ── */
 .bk-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px; }
 .bk-side { overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 0; }
-.bk-owner { font-weight: 700; padding: 8px 12px 2px; }
-.bk-kind { font-size: 11px; color: var(--muted); padding: 8px 12px 2px; }
-.bk-acc { display: flex; flex-direction: column; align-items: stretch; gap: 1px; width: 100%; text-align: left; border: 0; background: none; padding: 6px 12px 6px 16px; border-left: 3px solid transparent; }
-.bk-acc:hover { background: #fafbfc; }
+.bk-owner { font-weight: 700; padding: 6px 12px; margin: 8px 0 2px; background: var(--head-bg); color: #fff; font-size: 13px; }
+.bk-owner:first-child { margin-top: -6px; }
+.bk-kind {
+  font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .08em; padding: 10px 12px 4px;
+  border-bottom: 1px solid var(--line); margin-bottom: 2px;
+}
+.bk-acc { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; text-align: left; border: 0; background: none; padding: 7px 12px 7px 14px; border-left: 4px solid transparent; }
+.bk-acc:hover { background: #f1f5f5; }
 .bk-acc.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.bk-acc.on .nm { color: var(--accent); }
 .bk-acc .nm { font-weight: 600; font-size: 14px; }
 .bk-acc .info { font-size: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-variant-numeric: tabular-nums; }
+.bk-acc .info > b:first-child { font-size: 14px; margin-right: auto; }
 .bk-badge { font-size: 11px; padding: 0 6px; border-radius: 10px; background: var(--warn-soft); color: #8a5a00; white-space: nowrap; }
 .bk-badge.warn { background: #fdecec; color: var(--neg); }
 .bk-side-btns { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border-top: 1px solid var(--line); margin-top: 8px; }
@@ -662,35 +670,66 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
 .small { font-size: 12px; }
 .bk-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .bk-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
-.bk-head h2 { margin: 0; font-size: 18px; }
+.bk-head h2 { margin: 0; font-size: 20px; }
 .bk-head h2 small { font-size: 13px; color: var(--muted); font-weight: 400; }
 .bk-month { display: flex; align-items: center; gap: 6px; }
 .bk-month b { min-width: 110px; text-align: center; font-variant-numeric: tabular-nums; }
 .bk-only { font-size: 13px; color: var(--muted); display: flex; gap: 4px; align-items: center; }
 .bk-note { font-size: 13px; color: #8a5a00; background: var(--warn-soft); padding: 4px 10px; border-radius: 6px; margin-bottom: 6px; }
 .bk-warn { font-size: 13px; color: var(--neg); background: #fdecec; padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; }
-.bk-sum { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: flex; gap: 6px 14px; flex-wrap: wrap; }
+.bk-sum { font-size: 13px; color: var(--muted); margin-bottom: 8px; display: flex; gap: 6px 14px; flex-wrap: wrap; }
+/* 月の合計: 4つの数字を札のように並べる */
+.bk-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.bk-stats .st {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 6px 12px; display: flex; flex-direction: column; align-items: flex-end; border-top: 3px solid var(--line-strong);
+}
+.bk-stats .st span { align-self: flex-start; font-size: 12px; color: var(--muted); font-weight: 600; }
+.bk-stats .st b { font-size: 20px; line-height: 1.3; }
+.bk-stats .st.in { border-top-color: var(--inc); background: var(--inc-soft); }
+.bk-stats .st.in b, .bk-stats .st.in span { color: var(--inc); }
+.bk-stats .st.out { border-top-color: var(--exp); background: var(--exp-soft); }
+.bk-stats .st.out b, .bk-stats .st.out span { color: var(--exp); }
+.bk-stats .st.end { border-top-color: var(--head-bg); background: var(--head-bg); border-color: var(--head-bg); }
+.bk-stats .st.end span { color: var(--head-fg); }
+.bk-stats .st.end b { color: #fff; }
+.bk-stats .st.end b.neg { color: #ffa3a3; }
+.bk-chips span { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 2px 10px; }
+.bk-chips b { margin-left: 4px; }
 .bk-sum b { color: var(--text); font-variant-numeric: tabular-nums; }
 .bk-sum .ok, .bk-table .ok { color: var(--accent); }
 .bk-table { flex: 1; min-height: 0; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); outline: none; font-variant-numeric: tabular-nums; }
 .bk-table.card .bk-tr { grid-template-columns: 78px minmax(130px, 1.1fr) minmax(160px, 1.4fr) 0 96px 0; }
 .bk-table.card .bk-tr > span:nth-child(4), .bk-table.card .bk-tr > span:nth-child(6) { overflow: hidden; }
 .bk-table:focus-visible { box-shadow: 0 0 0 2px var(--accent-soft); }
-.bk-tr { display: grid; grid-template-columns: 78px minmax(130px, 1.1fr) minmax(120px, 1fr) 86px 86px 100px; align-items: center; gap: 0 10px; padding: 0 12px; min-height: 34px; border-bottom: 1px solid #f0f1f3; font-size: 14px; cursor: default; }
-.bk-tr.bk-th { position: sticky; top: 0; z-index: 1; background: #f8f9fa; color: var(--muted); font-size: 12px; font-weight: 600; min-height: 32px; }
+.bk-tr { display: grid; grid-template-columns: 78px minmax(130px, 1.1fr) minmax(120px, 1fr) 86px 86px 100px; align-items: center; gap: 0 10px; padding: 0 12px; min-height: 34px; border-bottom: 1px solid var(--rule); font-size: 14px; cursor: default; }
+.bk-tr.bk-th { position: sticky; top: 0; z-index: 1; background: var(--head-bg); color: var(--head-fg); font-size: 12px; font-weight: 600; min-height: 34px; border-bottom: 0; }
 .bk-tr .num { text-align: right; white-space: nowrap; }
-.bk-tr.sub { min-height: 28px; font-size: 13px; background: #fcfcfd; }
+/* 入金は青、出金は橙、残高の列は少し地の色を変えて太く */
+.bk-table:not(.card) .bk-tr:not(.bk-th) > span:nth-child(4) { color: var(--inc); font-weight: 600; }
+.bk-table:not(.card) .bk-tr:not(.bk-th):not(.sub) > span:nth-child(5) { color: var(--exp); font-weight: 600; }
+.bk-table:not(.card) .bk-tr > span:nth-child(6) { align-self: stretch; display: flex; align-items: center; justify-content: flex-end; margin-right: -12px; padding-right: 12px; background: rgba(0, 0, 0, .025); border-left: 2px solid var(--line-strong); font-weight: 700; }
+.bk-table:not(.card) .bk-tr.bk-th > span:nth-child(6) { background: #222a31; color: #fff; border-left: 0; }
+/* カードの請求・分けた行: 元の行を見出しにして、中身を字下げで並べる */
+.bk-tr.group { background: #eef2f5; box-shadow: inset 4px 0 0 #5b6773; font-weight: 600; }
+.bk-tr.sub { min-height: 30px; font-size: 13px; background: var(--surface); }
 .bk-tr.sub > span:first-child { padding-left: 14px; font-size: 12px; }
-.bk-tr.bill { background: #f6f8f8; font-size: 13px; }
-.bk-tr.uncat { background: #fffbea; }
-.bk-tr.sel { background: var(--accent-soft) !important; box-shadow: inset 3px 0 0 var(--accent); }
+.bk-tr.sub:has(+ .bk-tr:not(.sub)), .bk-tr.sub:last-child { border-bottom-color: var(--line-strong); }
+.bk-tr.bill { background: var(--exp-soft); box-shadow: inset 4px 0 0 var(--exp); font-size: 13px; min-height: 38px; }
+.bk-tr.bill .bk-c b { color: var(--exp); font-size: 14px; }
+.bk-tr.bill > span:nth-child(5) b { font-size: 15px; color: var(--exp); }
+.bk-tr:not(.bill):has(+ .bk-tr.bill) { border-bottom-color: var(--line-strong); }
+/* 未分類: 黄色の地に左の線 */
+.bk-tr.uncat { background: #fffbea; box-shadow: inset 4px 0 0 #e0a100; }
+.bk-uncat { display: inline-block; background: #ffe9a8; color: #7a5200; border-radius: 10px; padding: 0 8px; font-size: 12px; }
+.bk-tr.sel { background: var(--accent-soft) !important; box-shadow: inset 4px 0 0 var(--accent); }
 .bk-table:focus .bk-tr.sel { background: #cfe9e4 !important; }
 .bk-c { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bk-c .bk-item { color: var(--muted); margin-left: 6px; font-size: 12px; }
 .bk-c .tag { margin: 0 0 0 6px; }
 .tag.exc { background: #fdecec; color: var(--neg); }
 .tag.card { background: #e4ecfb; color: var(--income); }
-.bk-uncat { color: #8a5a00; font-weight: 600; font-size: 13px; }
+.bk-uncat { font-weight: 600; }
 .bk-card { color: var(--accent); font-weight: 600; font-size: 13px; }
 .bk-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bk-text small { color: var(--muted); margin-left: 8px; }
@@ -733,6 +772,9 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
   .bk-tr > span:nth-child(4):empty, .bk-tr > span:nth-child(5):empty { display: none; }
   .bk-tr > span:nth-child(6) { grid-area: b; font-size: 11px; color: var(--muted); }
   .bk-tr.bk-th { display: none; }
+  .bk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bk-stats .st b { font-size: 17px; }
+  .bk-table:not(.card) .bk-tr > span:nth-child(6) { background: none; border-left: 0; margin-right: 0; padding-right: 0; }
   .bk-settings { padding: 10px; }
   .bk-set { display: block; overflow-x: auto; }
 }

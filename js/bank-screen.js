@@ -163,15 +163,20 @@ const BankScreen = (() => {
 
     let table;
     if (isBank) {
-      const top = `<div class="bk-sum">月初の残高 <b>${yen(data.opening)}</b>　入金 <b class="income">${yen(data.inSum)}</b>　出金 <b>${yen(data.outSum)}</b>　月末の残高 <b>${yen(data.closing)}</b>
-        ${data.mismatch ? `<span class="neg">⚠ ${md(data.mismatch.t.date)} の行で、CSV の残高と ${yen(Math.abs(data.mismatch.diff))}円 ずれています（取り込みもれか、始めの残高の違い）</span>` : data.hasOpening ? '<span class="ok">✓ CSV の残高と合っています</span>' : ''}</div>`;
+      const top = `<div class="bk-stats">
+          <div class="st"><span>月初の残高</span><b class="${data.opening < 0 ? 'neg' : ''}">${yen(data.opening)}</b></div>
+          <div class="st in"><span>入金</span><b>${yen(data.inSum)}</b></div>
+          <div class="st out"><span>出金</span><b>${yen(data.outSum)}</b></div>
+          <div class="st end"><span>月末の残高</span><b class="${data.closing < 0 ? 'neg' : ''}">${yen(data.closing)}</b></div>
+        </div>
+        <div class="bk-sum">${data.mismatch ? `<span class="neg">⚠ ${md(data.mismatch.t.date)} の行で、CSV の残高と ${yen(Math.abs(data.mismatch.diff))}円 ずれています（取り込みもれか、始めの残高の違い）</span>` : data.hasOpening ? '<span class="ok">✓ CSV の残高と合っています</span>' : ''}</div>`.replace('<div class="bk-sum"></div>', '');
       table = top + `<div class="bk-table" id="bk-table" tabindex="0">
         <div class="bk-tr bk-th"><span>日付</span><span>分類 / 内訳</span><span>摘要</span><span class="num">入金</span><span class="num">出金</span><span class="num">残高</span></div>
         ${B.rows.map((r, i) => bankRowHtml(r, i)).join('') || '<div class="bk-none muted">この月の明細はありません。</div>'}</div>`;
     } else {
       const card = acc;
       const from = BankStore.account(card.payFrom);
-      table = `<div class="bk-sum">引き落とし口座: <b>${from ? esc(from.name) : '（未設定）'}</b>　銀行の摘要: <b>${esc(card.bankKeyword || '—')}</b>　取り込み: ${esc(BANK_FORMATS[card.format] || card.format)}</div>
+      table = `<div class="bk-sum bk-chips"><span>引き落とし口座 <b>${from ? esc(from.name) : '（未設定）'}</b></span><span>銀行の摘要 <b>${esc(card.bankKeyword || '—')}</b></span><span>取り込み <b>${esc(BANK_FORMATS[card.format] || card.format)}</b></span></div>
         <div class="bk-table card" id="bk-table" tabindex="0">
         <div class="bk-tr bk-th"><span>利用日</span><span>分類 / 内訳</span><span>店名</span><span class="num"></span><span class="num">金額</span><span class="num"></span></div>
         ${B.rows.map((r, i) => cardRowHtml(r, i)).join('') || '<div class="bk-none muted">この月払いの明細はありません。</div>'}</div>`;
@@ -190,7 +195,7 @@ const BankScreen = (() => {
       else if (t.split) c = `<span class="bk-card">▼ 分けた（${r.parts.length}件）</span>`;
       else c = catLabel(t) + (r.card ? `<i class="tag card">${esc(r.card.name)}・明細なし</i>` : '');
       const uncat = !t.categoryId && !r.bill && !t.split;
-      return `<div class="${cls} ${uncat ? 'uncat' : ''}" data-i="${i}">
+      return `<div class="${cls} ${uncat ? 'uncat' : ''} ${r.bill || t.split ? 'group' : ''}" data-i="${i}">
         <span class="${App.dowClass(t.date)}">${App.fmtDate(t.date)}</span><span class="bk-c">${c}</span>
         <span class="bk-text" title="${esc(t.text)}">${esc(t.text)}${t.memo ? `<small>${esc(t.memo)}</small>` : ''}</span>
         <span class="num income">${t.dir === 'in' ? yen(t.amount) : ''}</span><span class="num">${t.dir === 'out' ? yen(t.amount) : ''}</span>
