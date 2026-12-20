@@ -541,7 +541,7 @@ const BankScreen = (() => {
     const mine = BankStore.accounts().filter((a) => a.owner === me());
     const banks = mine.filter((a) => a.kind === 'bank');
     const fmtOpts = (kind, cur) => Object.entries(BANK_FORMATS)
-      .filter(([k]) => k === 'manual' || (kind === 'bank' ? ['mufg', 'mizuho', 'jibun', 'yucho'] : ['vpass', 'rakuten', 'aeon', 'jwest', 'uc', 'jcb', 'jaccs', 'toyota']).includes(k))
+      .filter(([k]) => k === 'manual' || (kind === 'bank' ? ['mufg', 'mizuho', 'jibun', 'yucho'] : ['vpass', 'rakuten', 'aeon', 'jwest', 'nicos', 'paypay', 'aupay', 'uc', 'jcb', 'jaccs', 'toyota']).includes(k))
       .map(([k, l]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
     const ro = family() ? 'disabled' : '';
     const row = (a) => `<tr data-id="${esc(a.id)}" class="${a.hidden ? 'is-hidden' : ''}">

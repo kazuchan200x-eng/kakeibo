@@ -190,7 +190,7 @@ const BankImport = (() => {
     },
     {
       format: 'jwest', label: 'J-WEST カード',
-      test: (rows) => rows.length && is(rows[0][0], '確定情報') && is(rows[0][1], 'お支払日'),
+      test: (rows) => rows.length && is(rows[0][0], '確定情報') && is(rows[0][1], 'お支払日') && is(rows[0][3], 'ご利用者'),
       read(rows) {
         const lines = [];
         let payDate = null;
@@ -202,6 +202,58 @@ const BankImport = (() => {
           total += num(r[5]);
         });
         return { cardName: 'J-WEST カード', bills: [{ payMonth: payDate ? payDate.slice(0, 7) : null, payDate, total, lines }] };
+      },
+    },
+    {
+      // 三菱UFJニコス（JAL カードなど）。J-WEST と似ているが「支払回数・何回目」の欄がある
+      format: 'nicos', label: 'JAL カード（三菱UFJニコス）',
+      test: (rows) => rows.length && is(rows[0][0], '確定情報') && is(rows[0][1], 'お支払日') && rows[0].some((h) => is(h, '何回目')),
+      read(rows) {
+        const head = rows[0].map(norm);
+        const c = (n) => head.findIndex((h) => h.startsWith(norm(n)));
+        const iDate = c('ご利用日'), iShop = c('ご利用店名'), iAmt = c('ご利用金額'), iTimes = c('支払回数'), iNth = c('何回目');
+        const lines = [];
+        let payDate = null;
+        rows.slice(1).forEach((r) => {
+          if (!r[0] || !date(r[iDate])) return; // 名前の行・合計の行はとばす
+          payDate = payDate || date(r[1]);
+          const times = num(r[iTimes]);
+          lines.push({
+            useDate: date(r[iDate]), text: show(r[iShop]), amount: num(r[iAmt]),
+            memo: times > 1 ? `分割 ${show(r[iNth])}/${times}回` : '',
+          });
+        });
+        return { cardName: 'JAL カード', bills: [{ payMonth: payDate ? payDate.slice(0, 7) : null, payDate, total: null, lines }] };
+      },
+    },
+    {
+      // PayPayカードの「ご利用明細」CSV
+      format: 'paypay', label: 'PayPayカード',
+      test: (rows) => rows.length && is(rows[0][0], '利用日/キャンセル日') && rows[0].some((h) => is(h, '当月支払金額')),
+      read(rows) {
+        const head = rows[0].map(norm);
+        const c = (n) => head.indexOf(norm(n));
+        const iPay = c('当月支払金額'), iKubun = c('支払区分'), iPayDate = c('当月お支払日');
+        let payDate = null;
+        const lines = rows.slice(1).filter((r) => date(r[0])).map((r) => {
+          payDate = payDate || date(r[iPayDate]);
+          const kubun = show(r[iKubun]);
+          return { useDate: date(r[0]), text: show(r[1]), amount: num(r[iPay]), memo: /^1回$/.test(kubun) ? '' : kubun };
+        });
+        return { cardName: 'PayPayカード', bills: [{ payMonth: payDate ? payDate.slice(0, 7) : null, payDate, total: null, lines }] };
+      },
+    },
+    {
+      // au PAY カードの「ご利用履歴」CSV。支払日が書いていないので、ファイル名の「202611」を支払いの月にする
+      format: 'aupay', label: 'au PAY カード',
+      test: (rows) => rows.length && norm(rows[0].join(',')) === norm('ご利用者,支払区分,利用日,利用店名,利用金額,摘要'),
+      read(rows, name) {
+        const payMonth = monthFromName(name);
+        const lines = rows.slice(1).filter((r) => date(r[2])).map((r) => {
+          const kubun = show(r[1]);
+          return { useDate: date(r[2]), text: show(r[3]), amount: num(r[4]), memo: [kubun === '通常払い' ? '' : kubun, show(r[5])].filter(Boolean).join(' ') };
+        });
+        return { cardName: 'au PAY カード', bills: [{ payMonth, payDate: null, total: null, lines }], needMonth: !payMonth };
       },
     },
     {
