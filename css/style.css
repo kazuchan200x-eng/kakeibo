@@ -508,9 +508,17 @@ tr.k-income { --k: var(--inc); --k-soft: var(--inc-soft); --k-sum: var(--inc-sum
 tr.k-expense { --k: var(--exp); --k-soft: var(--exp-soft); --k-sum: var(--exp-sum); }
 .rp-cat .rp-name { font-weight: 600; }
 .rp-item th, .rp-item td { height: 28px; font-size: 13px; background: #fbfbfc; }
-.rp-table .rp-item .rp-name { padding-left: 34px; color: var(--muted); background: #fbfbfc; }
+.rp-table .rp-item .rp-name { padding-left: 24px; color: var(--muted); background: #fbfbfc; }
 .rp-item td { color: #4b5258; }
 .rp-item td.rp-total { font-weight: 600; }
+/* 内訳を枝の線でつなぎ、分類の行には「計」の札（分類の行がその内訳の合計だと分かるように） */
+.rp-table tr.rp-item .rp-name::before { content: "├"; color: var(--line-strong); margin-right: 6px; }
+.rp-table tr.rp-item.last .rp-name::before { content: "└"; }
+.rp-subtotal {
+  display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 10px; font-size: 11px; font-weight: 700; line-height: 17px;
+  color: var(--k, var(--accent)); background: var(--surface); border: 1px solid color-mix(in srgb, var(--k, var(--accent)) 45%, transparent);
+  vertical-align: 1px;
+}
 .caret { display: inline-block; width: 16px; color: var(--muted); font-size: 11px; }
 /* 収入合計・支出合計 */
 .rp-table tr.rp-sum th, .rp-table tr.rp-sum td { font-weight: 800; height: 36px; background: var(--k-sum); color: var(--k); border-bottom: 0; }
@@ -537,8 +545,8 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
 .rp-table.axis-item tr:not(.rp-section):has(+ tr.rp-cat) > * { border-bottom-color: var(--line-strong); }
 .rp-table.axis-item tr.rp-item > * { font-size: 13.5px; height: 31px; }
 .rp-table.axis-item tr.rp-item th.rp-name { padding-left: 30px; color: #3d444b; box-shadow: inset 4px 0 0 color-mix(in srgb, var(--k) 35%, transparent); }
-.rp-table.axis-item tr.rp-item .rp-name::before { content: "└"; color: var(--line-strong); margin-right: 6px; }
-.rp-table.axis-item tr.rp-item td { color: var(--text); }
+.rp-table.axis-item tr.rp-item td { color: #5f6770; }
+.rp-table.axis-item tr.rp-item td.rp-total { color: #4b5258; }
 .rp-table.axis-item tbody tr.rp-cat:hover > *, .rp-table.axis-item tbody tr.rp-item:hover > * { background-color: #e6eff0; }
 .fam-only[hidden] { display: none !important; }
 
@@ -810,7 +818,8 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   /* 画面用の行ごとの文字の大きさ（内訳行 13.5px・合計 15px など）に負けないよう、印刷ではすべてのマスを同じ大きさにそろえる */
   body.print-report .rp-table th, body.print-report .rp-table td { font-size: var(--pr-fs, 7.5pt) !important; }
   body.print-report .rp-table .rp-item .rp-name, body.print-report .rp-table.axis-item tr.rp-item .rp-name { padding-left: 2.5em; }
-  body.print-report .rp-table.axis-item tr.rp-item .rp-name::before { margin-right: 2px; }
+  body.print-report .rp-table tr.rp-item .rp-name::before { margin-right: 2px; }
+  body.print-report .rp-subtotal { padding: 0 3px; margin-left: 3px; line-height: 1.1; font-size: 0.85em; }
   body.print-report .rp-table thead th small { font-size: 0.8em; }
   body.print-report .rp-section th, body.print-report .rp-section td { font-size: var(--pr-fs, 7.5pt); height: auto !important; }
   body.print-report .rp-item .rp-name { padding-left: 2.5em; }

@@ -119,8 +119,9 @@ const ReportScreen = (() => {
           .filter((i) => !i.excluded && (!i.hidden || byItem.has(i.id)));
         const open = R.axis === 'item' || R.expanded.has(c.id);
         const odd = band++ % 2 === 1;
-        rows.push(row('cat', `${c.no} ${c.name}`, byCat.get(c.id), { kind, odd, catId: c.id, open, expandable: items.length > 0 && R.axis === 'cat' }));
-        if (open) for (const i of items) rows.push(row('item', `${i.no} ${i.name}`, byItem.get(i.id), { kind, odd, catId: c.id, itemId: i.id }));
+        // 内訳を並べているときは、分類の行がその合計だと分かるよう「計」の札を付ける
+        rows.push(row('cat', `${c.no} ${c.name}`, byCat.get(c.id), { kind, odd, catId: c.id, open, subtotal: open && items.length > 0, expandable: items.length > 0 && R.axis === 'cat' }));
+        if (open) items.forEach((i, n) => rows.push(row('item', `${i.no} ${i.name}`, byItem.get(i.id), { kind, odd, catId: c.id, itemId: i.id, last: n === items.length - 1 })));
       }
       rows.push(row('sum', name + '合計', byKind.get(kind), { kind }));
     }
@@ -197,8 +198,8 @@ const ReportScreen = (() => {
     const body = R.rows.map((r, i) => {
       if (r.type === 'section') return `<tr class="rp-section k-${r.kind}"><th class="rp-name">${r.label}</th><td colspan="${ps.length + 1}"></td></tr>`;
       const caret = r.expandable ? `<span class="caret">${r.open ? '▾' : '▸'}</span>` : (r.type === 'cat' ? '<span class="caret"></span>' : '');
-      return `<tr class="rp-${r.type} ${r.kind ? 'k-' + r.kind : ''} ${r.odd ? 'odd' : ''} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
-        <th class="rp-name">${caret}${App.esc(r.label)}</th>
+      return `<tr class="rp-${r.type} ${r.kind ? 'k-' + r.kind : ''} ${r.odd ? 'odd' : ''} ${r.last ? 'last' : ''} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
+        <th class="rp-name">${caret}${App.esc(r.label)}${r.subtotal ? '<span class="rp-subtotal">計</span>' : ''}</th>
         ${r.vals.map((v, j) => cell(v, r.type, r.prev ? r.prev[j] : null, j, j === nowJ)).join('')}
         <td class="num rp-total ${r.total < 0 ? 'neg' : ''}"}>${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
       </tr>`;
