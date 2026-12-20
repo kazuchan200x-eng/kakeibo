@@ -15,6 +15,7 @@ const BANK_FORMATS = {
   uc: 'UCカード（CSV）',
   jcb: 'JCB カード MyJCB（CSV）',
   jaccs: 'ジャックス（CSV）',
+  toyota: 'トヨタファイナンス（PDF）',
   manual: '手入力だけ',
 };
 
@@ -32,7 +33,7 @@ const DEFAULT_BANK_CONF = (() => {
     ['c-wa-rakuten', 'card', '楽天カード', '和', 'rakuten', '', 'a-wa-ufj', 'ラクテンカ'],
     ['c-wa-aeon', 'card', 'イオン', '和', 'aeon', '', 'a-wa-ufj', 'イオンフイナンシヤル'],
     ['c-wa-jwest', 'card', 'J-WEST', '和', 'jwest', '', 'a-wa-ufj', 'J-WEST'],
-    ['c-wa-eneos', 'card', 'ENEOS（トヨタファイナンス）', '和', 'manual', '', 'a-wa-ufj', 'トヨタフアイナンス'],
+    ['c-wa-eneos', 'card', 'ENEOS（トヨタファイナンス）', '和', 'toyota', '', 'a-wa-ufj', 'トヨタフアイナンス'],
     ['c-wa-jal', 'card', 'JAL（三菱UFJニコス）', '和', 'manual', '', 'a-wa-ufj', 'ミツビシUFJニコス'],
     ['c-wa-paypay', 'card', 'PayPayカード', '和', 'manual', '', 'a-wa-ufj', 'PAYPAYカ'],
     ['c-wa-uc', 'card', 'ヤマダLABI（UC）', '和', 'uc', '', 'a-wa-mizuho', 'UC'],
@@ -67,6 +68,13 @@ const DEFAULT_BANK_CONF = (() => {
     ['JCBカ', 'c0', 'c0-2', 'out', '智', '2026-12-31'],
     ['J-WEST', 'c0', 'c0-2', 'out', '智', '2026-12-31'],
     ['ジヤツクス', 'c0', 'c0-2', 'out', '智', '2026-12-31'],
+    // ガソリンスタンドの明細（トヨタファイナンスの PDF は品名が付く）
+    ['レギユラ-', 'c6', 'c6-2', '', '', ''],
+    ['レギュラ-', 'c6', 'c6-2', '', '', ''],
+    ['ハイオク', 'c6', 'c6-2', '', '', ''],
+    ['軽油', 'c6', 'c6-2', '', '', ''],
+    ['センシヤ', 'c6', 'c6-6', '', '', ''],
+    ['センシャ', 'c6', 'c6-6', '', '', ''],
   ];
   const rules = R.map(([text, categoryId, itemId, dir, owner, until], i) => ({
     id: 'r-default-' + (i + 1), type: 'contains', text, categoryId, itemId, dir, owner, until, account: '',

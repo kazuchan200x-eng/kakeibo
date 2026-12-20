@@ -292,19 +292,166 @@ const BankImport = (() => {
     }
     for (const c of CARDS) {
       if (!c.test(rows)) continue;
-      const out = c.read(rows, name);
-      for (const bill of out.bills) {
-        if (bill.lines.some((l) => isNaN(l.amount))) return { ok: false, reason: `${c.label}の形ですが、金額を読めない行があります` };
-        const sum = bill.lines.reduce((s, l) => s + l.amount, 0);
-        bill.sum = sum;
-        if (bill.total == null) bill.total = sum;
-      }
-      return { ok: true, kind: 'card', format: c.format, label: c.label, ...out };
+      return finishCard(c, c.read(rows, name));
     }
     return { ok: false, reason: '知っている形の明細ではありません' };
   }
 
-  // トヨタファイナンス（PDF）は、PDF を読む部品（pdf.js）を入れてから足す（追加仕様書 7.6）。
+  /** カードの読み取りの結果に、合計を付けて返す */
+  function finishCard(c, out) {
+    for (const bill of out.bills) {
+      if (!bill.lines.length) return { ok: false, reason: `${c.label}の形ですが、明細の行がありません` };
+      if (bill.lines.some((l) => isNaN(l.amount) || !l.useDate)) return { ok: false, reason: `${c.label}の形ですが、金額や日付を読めない行があります` };
+      const sum = bill.lines.reduce((s, l) => s + l.amount, 0);
+      bill.sum = sum;
+      if (bill.total == null || isNaN(bill.total)) bill.total = sum;
+    }
+    return { ok: true, kind: 'card', format: c.format, label: c.label, ...out };
+  }
+
+  // ───────── PDF（追加仕様書 7.6） ─────────
+  // 外の部品は使わず、PDF の中の文字（Shift-JIS で書かれたもの）と、その位置だけを読む。
+  // 決まった会社の明細書だけを読むためのもので、どんな PDF でも読めるわけではない。
+
+  /** 圧縮された中身を戻す。後ろに余りがあっても、戻せたところまでを使う */
+  async function inflate(u8) {
+    const r = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+    const parts = [];
+    let n = 0;
+    try {
+      for (;;) {
+        const { done, value } = await r.read();
+        if (done) break;
+        parts.push(value);
+        n += value.length;
+      }
+    } catch (e) { /* 余りや壊れたところは気にしない */ }
+    const out = new Uint8Array(n);
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+  const latin = (u8) => {
+    let s = '';
+    for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+    return s;
+  };
+
+  /** PDF の文字を、行ごとにまとめる。返す形: [{ page, y, x, text }]（ページ・上から順） */
+  async function pdfLines(buf) {
+    const d = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    const s = latin(d);
+    if (!s.startsWith('%PDF')) return [];
+    const sjis = new TextDecoder('shift_jis');
+    const items = [];
+    let page = 0;
+    const re = /(?<!end)stream\r?\n/g;
+    let m;
+    while ((m = re.exec(s))) {
+      const head = s.slice(Math.max(0, m.index - 400), m.index);
+      const dict = head.slice(head.lastIndexOf('<<'));
+      const end = s.indexOf('endstream', m.index + m[0].length);
+      if (end < 0) break;
+      re.lastIndex = end + 9;
+      if (!/FlateDecode/.test(dict) || /\/Subtype\s*\/Image|\/Length1/.test(dict)) continue;
+      const st = m.index + m[0].length;
+      const L = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dict);
+      const z = latin(await inflate(d.subarray(st, L ? Math.min(end, st + Number(L[1])) : end)));
+      if (!/\bT[jJ]\b/.test(z)) continue;
+      page++;
+      let x = 0, y = 0, t;
+      const tok = /(-?[\d.]+)\s+(-?[\d.]+)\s+Tm\b|\(((?:\\[\s\S]|[^\\)])*)\)/g;
+      while ((t = tok.exec(z))) {
+        if (t[1] != null) { x = Number(t[1]); y = Number(t[2]); continue; }
+        const raw = t[3].replace(/\\([0-7]{1,3}|[\s\S])/g, (_, c) => (/^[0-7]/.test(c) ? String.fromCharCode(parseInt(c, 8) & 255) : ({ n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' }[c] || (c === '\n' || c === '\r' ? '' : c))));
+        items.push({ page, x, y, s: sjis.decode(Uint8Array.from(raw, (ch) => ch.charCodeAt(0))) });
+      }
+    }
+    const groups = new Map();
+    for (const it of items) {
+      const k = it.page + '|' + Math.round(it.y);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(it);
+    }
+    return [...groups.values()].map((a) => {
+      a.sort((p, q) => p.x - q.x);
+      let text = '', px = null;
+      for (const it of a) {
+        if (px != null && it.x - px > 14) text += '  '; // 離れた文字は、別の欄として空白2つで分ける
+        text += it.s;
+        px = it.x;
+      }
+      return { page: a[0].page, y: Math.round(a[0].y), x: a[0].x, text };
+    }).sort((p, q) => p.page - q.page || p.y - q.y || p.x - q.x);
+  }
+
+  // 返す形はカードの CSV と同じ
+  const PDFS = [
+    {
+      // トヨタファイナンスの「カードご利用代金明細書兼請求書」（ENEOS カードなど）。
+      // 「今回ご請求金額」の列を使う（値引きがあるので、ご利用金額の合計と請求額が違う）。
+      format: 'toyota', label: 'トヨタファイナンス（PDF）',
+      test: (lines) => lines.some((l) => norm(l.text).includes('トヨタファイナンス')) && lines.some((l) => norm(l.text).includes('ご請求金額合計')),
+      read(lines) {
+        let payDate = null, total = null;
+        for (const l of lines) {
+          const mm = /^(20\d{2})\s+(\d{1,2})\s+(\d{1,2})$/.exec(l.text.trim());
+          if (mm) { payDate = ymd(+mm[1], +mm[2], +mm[3]); break; }
+        }
+        const lab = lines.filter((l) => norm(l.text).includes('ご請求金額合計'));
+        for (const a of lab) {
+          const v = lines.find((l) => l.page === a.page && Math.abs(l.y - a.y) <= 10 && /^[\d,]+$/.test(l.text.trim()));
+          if (v) { total = num(v.text); break; }
+        }
+        const nameLine = lines.find((l) => /^\S+カード[\s\u3000]/.test(l.text.trim()) && l.text.trim().length <= 30);
+        const cardName = nameLine ? show(nameLine.text) : 'トヨタファイナンス';
+        // 明細：「YYMMDD（空きは空白）  ご利用金額  回数  今回ご請求金額」の行と、その下の数行（品名・店名）
+        const head = /^(\d{2})([\d ]{2})([\d ]{2})((?:\s{2,}[\d,]+)+)\s*$/;
+        const starts = [];
+        lines.forEach((l, i) => { if (l.x < 60 && head.test(l.text)) starts.push(i); });
+        const out = starts.map((i, k) => {
+          const l = lines[i];
+          const mm = head.exec(l.text);
+          const nums = mm[4].trim().split(/\s{2,}/).map(num);
+          const times = nums.length >= 3 ? nums[1] : 1;
+          const amount = nums[nums.length - 1];
+          const stop = k + 1 < starts.length ? starts[k + 1] : lines.length;
+          let product = '', store = [], memo = [];
+          for (let j = i + 1; j < stop; j++) {
+            const o = lines[j];
+            if (o.page !== l.page || norm(o.text).includes('合計')) break;
+            if (/^[\d,\s]+$/.test(o.text)) continue; // 合計の数だけの行
+            for (const tk of o.text.trim().split(/ {2,}/)) { // 欄の区切り（全角の空白は区切りにしない）
+              if (!tk || /^[☆◎◇※]/.test(tk) || /回払/.test(tk)) continue;
+              const q = /^(.+?)[\s\u3000]+[0-9０-９.．,，]+$/.exec(tk);
+              if (q && !product) { product = q[1].trim(); continue; }
+              const v = /^(.*?)[\s\u3000]*(値引[0-9０-９,，]+円)$/.exec(tk);
+              if (v) { if (v[1]) store.push(v[1]); memo.push(v[2]); } else store.push(tk);
+            }
+          }
+          if (times > 1) memo.push(`分割 ${times}回`);
+          return {
+            useDate: ymd(2000 + Number(mm[1]), Number(mm[2].trim()), Number(mm[3].trim())),
+            text: show([store.join(' '), product].filter(Boolean).join(' ')),
+            amount, memo: show(memo.join(' ')),
+          };
+        });
+        return { cardName, bills: [{ payMonth: payDate ? payDate.slice(0, 7) : null, payDate, total, lines: out }] };
+      },
+    },
+  ];
+
+  /** PDF のファイル1つを読む（返す形は parse と同じ） */
+  async function parsePdf(name, buf) {
+    let lines;
+    try { lines = await pdfLines(buf); } catch (e) { return { ok: false, reason: 'PDF の中の文字を読めませんでした' }; }
+    if (!lines.length) return { ok: false, reason: 'PDF の中に読める文字がありません' };
+    for (const c of PDFS) {
+      if (!c.test(lines)) continue;
+      return finishCard(c, c.read(lines, name));
+    }
+    return { ok: false, reason: '知っている形の明細書ではありません（PDF はトヨタファイナンスだけ読めます）' };
+  }
 
   // ───────── 二重取り込みを防ぐ印 ─────────
   /** 銀行の行の印。番号がない形は「日付・金額・摘要・残高」と、同じものが並んだときの順番から作る */
@@ -329,7 +476,7 @@ const BankImport = (() => {
     });
   }
 
-  return { parse, decode, norm, show, bankKeys, cardKeys, monthFromName };
+  return { parse, parsePdf, pdfLines, decode, norm, show, bankKeys, cardKeys, monthFromName };
 })();
 
 if (typeof module !== 'undefined') module.exports = BankImport;

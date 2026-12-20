@@ -420,9 +420,9 @@ const BankScreen = (() => {
     if (family()) { App.toast('取り込みは自分の表示でしてください（F3）'); return; }
     const items = [];
     for (const f of files) {
-      if (/\.pdf$/i.test(f.name)) { items.push({ name: f.name, error: 'PDF はまだ読めません。手入力で入れてください' }); continue; }
       try {
-        const p = BankImport.parse(f.name, BankImport.decode(await f.arrayBuffer()));
+        const buf = await f.arrayBuffer();
+        const p = /\.pdf$/i.test(f.name) ? await BankImport.parsePdf(f.name, buf) : BankImport.parse(f.name, BankImport.decode(buf));
         if (!p.ok) { items.push({ name: f.name, error: p.reason }); continue; }
         const acc = BankStore.guessAccount(p, f.name, me());
         items.push({ name: f.name, p, accId: acc ? acc.id : '', payMonth: p.kind === 'card' ? p.bills[0].payMonth || '' : '' });
@@ -508,7 +508,7 @@ const BankScreen = (() => {
     const mine = BankStore.accounts().filter((a) => a.owner === me());
     const banks = mine.filter((a) => a.kind === 'bank');
     const fmtOpts = (kind, cur) => Object.entries(BANK_FORMATS)
-      .filter(([k]) => k === 'manual' || (kind === 'bank' ? ['mufg', 'mizuho', 'jibun', 'yucho'] : ['vpass', 'rakuten', 'aeon', 'jwest', 'uc', 'jcb', 'jaccs']).includes(k))
+      .filter(([k]) => k === 'manual' || (kind === 'bank' ? ['mufg', 'mizuho', 'jibun', 'yucho'] : ['vpass', 'rakuten', 'aeon', 'jwest', 'uc', 'jcb', 'jaccs', 'toyota']).includes(k))
       .map(([k, l]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
     const ro = family() ? 'disabled' : '';
     const row = (a) => `<tr data-id="${esc(a.id)}" class="${a.hidden ? 'is-hidden' : ''}">

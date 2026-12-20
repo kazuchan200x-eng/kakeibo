@@ -32,6 +32,11 @@ const BankStore = (() => {
       a.startMonth = d ? d.startMonth : '';
       added = true;
     }
+    // 手入力だけだったカードが、あとから読めるようになったとき（トヨタファイナンスの PDF）
+    for (const a of conf.accounts) {
+      const d = DEFAULT_BANK_CONF.accounts.find((x) => x.id === a.id);
+      if (a.format === 'manual' && d && d.format === 'toyota') { a.format = d.format; added = true; }
+    }
     for (const r of DEFAULT_BANK_CONF.rules) if (!conf.rules.some((x) => x.id === r.id) && !(conf.removedRules || []).includes(r.id)) { conf.rules.push(clone(r)); added = true; }
     if (added) write(K.conf, conf);
   })();
