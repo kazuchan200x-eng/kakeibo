@@ -521,16 +521,8 @@ tr.k-expense { --k: var(--exp); --k-soft: var(--exp-soft); --k-sum: var(--exp-su
 .rp-table tr.rp-sum th, .rp-table tr.rp-sum td { font-weight: 800; height: 36px; background: var(--k-sum); color: var(--k); border-top: 1px solid var(--k); border-bottom: 0; }
 tr.rp-sum th.rp-name { box-shadow: inset 4px 0 0 var(--k); padding-left: 14px; }
 tr.rp-sum td.rp-total { background: var(--k); color: #fff; font-size: 15px; }
-/* 収支（収入 − 支出） */
-.rp-table tr.rp-net th, .rp-table tr.rp-net td {
-  font-weight: 800; height: 42px; font-size: 15px; background: #2b3138; color: #fff;
-  border-top: 10px solid var(--surface); border-bottom: 0;
-}
-tr.rp-net td.pos { color: #8fd3ff; }
-tr.rp-net td.neg { color: #ffa3a3 !important; }
-tr.rp-net td.rp-total { background: #15191d; font-size: 16px; }
 tr.rp-person th { font-weight: 600; }
-tr.rp-cat, tr.rp-item, tr.rp-sum, tr.rp-net { cursor: pointer; }
+tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
 .rp-table tbody tr.rp-cat:hover td, .rp-table tbody tr.rp-cat:hover th.rp-name,
 .rp-table tbody tr.rp-item:hover td, .rp-table tbody tr.rp-item:hover th.rp-name { background-color: #f1f5f5; }
 .rp-table tr.sel td, .rp-table tr.sel th.rp-name { background: #d6ece8 !important; color: var(--text) !important; }
@@ -759,7 +751,6 @@ tr.rp-cat, tr.rp-item, tr.rp-sum, tr.rp-net { cursor: pointer; }
 .rp-prev { display: block; font-size: 10px; font-weight: 400; color: var(--muted); line-height: 1.15; }
 .rp-prev b { font-weight: 600; margin-left: 4px; color: #4b5258; }
 tr.rp-sum .rp-prev, tr.rp-sum .rp-prev b { color: inherit; opacity: .75; }
-tr.rp-net .rp-prev, tr.rp-net .rp-prev b { color: rgba(255, 255, 255, .7); }
 .rp-table td.has { cursor: zoom-in; }
 .rp-table td.has:hover { text-decoration: underline; }
 tr.rp-memo th, tr.rp-memo td { background: #fffdf3; border-top: 1px solid var(--line); height: 36px; }
@@ -784,7 +775,7 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   body.print-report .rp-table td.num, body.print-report .rp-table th.num { min-width: 0; }
   body.print-report .rp-table .rp-name { min-width: 0; max-width: none; }
   body.print-report .rp-table tr.sel td, body.print-report .rp-table tr.sel th.rp-name { background: transparent !important; box-shadow: none; }
-  body.print-report .rp-section th, body.print-report .rp-section td, body.print-report tr.rp-net th, body.print-report tr.rp-net td { border-top-width: 0; }
+  body.print-report .rp-section th, body.print-report .rp-section td { border-top-width: 0; }
   body.print-report .rp-table td.rp-total.bar::after { display: none; }
   body.print-report .rp-table * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.print-report .rp-prev { font-size: 0.8em; line-height: 1.1; }

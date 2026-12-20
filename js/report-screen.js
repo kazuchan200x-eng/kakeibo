@@ -122,12 +122,6 @@ const ReportScreen = (() => {
       }
       rows.push(row('sum', name + '合計', byKind.get(kind), { kind }));
     }
-    // 収支（収入合計 − 支出合計）を一番下に出す
-    const sumOf = (kind) => rows.find((r) => r.type === 'sum' && r.kind === kind);
-    const inc = sumOf('income'), exp = sumOf('expense');
-    const diff = (a, b) => (a && b ? a.map((v, j) => v - b[j]) : null);
-    const nv = diff(inc.vals, exp.vals), np = diff(inc.prev, exp.prev);
-    rows.push({ type: 'net', label: '収支', vals: nv, total: inc.total - exp.total, prev: np, prevTotal: inc.prevTotal - exp.prevTotal });
     R.rows = rows;
     R.ps = ps;
     if (R.sel >= rows.length || (R.sel >= 0 && rows[R.sel].type === 'section')) R.sel = firstSelectable();
@@ -181,12 +175,11 @@ const ReportScreen = (() => {
   /** 前年比（%）。前年が 0 やマイナスなら出さない */
   const ratio = (v, p) => (p > 0 ? `${Math.round((v / p) * 100)}%` : '');
   function cell(v, type, prev, j, now) {
-    const blank = !v && type !== 'sum' && type !== 'net';
+    const blank = !v && type !== 'sum';
     const main = blank ? '' : yen(v);
-    const rt = type === 'net' ? '' : ratio(v, prev); // 収支は前年比を出さない（マイナスをまたぐと意味がない）
+    const rt = ratio(v, prev);
     const sub = prev == null || (!prev && !v) ? '' : `<small class="rp-prev">${prev ? yen(prev) : '—'}${rt ? `<b>${rt}</b>` : ''}</small>`;
-    const pos = type === 'net' && v > 0 ? 'pos' : '';
-    return `<td class="num ${v < 0 ? 'neg' : ''} ${pos} ${main && type !== 'net' ? 'has' : ''} ${now ? 'now' : ''}" data-p="${j}">${main}${sub}</td>`;
+    return `<td class="num ${v < 0 ? 'neg' : ''} ${main ? 'has' : ''} ${now ? 'now' : ''}" data-p="${j}">${main}${sub}</td>`;
   }
 
   function renderTable() {
@@ -214,7 +207,7 @@ const ReportScreen = (() => {
       return `<tr class="rp-${r.type} ${r.kind ? 'k-' + r.kind : ''} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
         <th class="rp-name">${caret}${App.esc(r.label)}</th>
         ${r.vals.map((v, j) => cell(v, r.type, r.prev ? r.prev[j] : null, j, j === nowJ)).join('')}
-        <td class="num rp-total ${r.total < 0 ? 'neg' : ''} ${r.type === 'net' && r.total > 0 ? 'pos' : ''} ${share(r) ? 'bar' : ''}"${share(r)}>${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${r.type !== 'net' && ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
+        <td class="num rp-total ${r.total < 0 ? 'neg' : ''} ${share(r) ? 'bar' : ''}"${share(r)}>${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
       </tr>`;
     }).join('') + memoRow();
     $('#rp-table').className = 'rp-table unit-' + R.unit + ' axis-' + R.axis + (R.compare && R.unit === 'month' ? ' compare' : '');
@@ -382,10 +375,7 @@ const ReportScreen = (() => {
     const lines = [[t.text], [nameHead, ...(cmp ? heads.flatMap((h) => [h, `${h}前年`, `${h}前年比`]) : heads), '合計', ...(cmp ? ['合計前年', '合計前年比'] : [])]];
     R.rows.forEach((r) => {
       if (r.type === 'section') lines.push([`【${r.label}】`]);
-      else if (cmp) {
-        const rt = r.type === 'net' ? () => '' : ratio;
-        lines.push([(r.type === 'item' ? '　' : '') + r.label, ...r.vals.flatMap((v, j) => [v, r.prev[j], rt(v, r.prev[j])]), r.total, r.prevTotal, rt(r.total, r.prevTotal)]);
-      }
+      else if (cmp) lines.push([(r.type === 'item' ? '　' : '') + r.label, ...r.vals.flatMap((v, j) => [v, r.prev[j], ratio(v, r.prev[j])]), r.total, r.prevTotal, ratio(r.total, r.prevTotal)]);
       else lines.push([(r.type === 'item' ? '　' : '') + r.label, ...r.vals, r.total]);
     });
     if (R.unit === 'month') lines.push(['備考', ...R.ps.flatMap((p) => (cmp ? [BankStore.memo(p.key), '', ''] : [BankStore.memo(p.key)]))]);
