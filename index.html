@@ -40,8 +40,6 @@
 
       <!-- PC・iPad 用の表 -->
       <div class="ledger" id="ledger">
-        <div class="grid head" id="l-head"></div>
-
         <div class="grid entry" id="entry">
           <div class="cell"><input id="f-date" autocomplete="off" inputmode="numeric" aria-label="日付"></div>
           <div class="cell combo">
@@ -54,9 +52,14 @@
           </div>
           <div class="cell"><input id="f-amount" autocomplete="off" inputmode="numeric" placeholder="金額" aria-label="金額"></div>
           <div class="cell state" id="f-state"></div>
-          <div class="cell"><input id="f-memo" autocomplete="off" placeholder="備考（Enter で確定）" aria-label="備考"></div>
+          <div class="cell combo">
+            <input id="f-memo" autocomplete="off" placeholder="備考（Enter で確定）" aria-label="備考">
+            <div class="dd dd-memo" id="dd-memo" hidden></div>
+          </div>
         </div>
         <div class="family-note" id="family-note" hidden>家族全体の表示です。見るだけで、修正はできません（<kbd>F3</kbd> で自分の表示へ）</div>
+
+        <div class="grid head" id="l-head"></div>
 
         <div class="rows" id="rows" tabindex="0" aria-label="明細一覧（新しい順）"></div>
 

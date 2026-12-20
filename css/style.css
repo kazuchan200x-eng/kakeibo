@@ -247,6 +247,8 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
   box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
   padding: 4px;
 }
+.dd.dd-memo { right: 4px; min-width: 0; }
+.dd.dd-memo .opt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .dd .opt { padding: 6px 10px; border-radius: 5px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
 .dd .opt b {
   width: 22px; height: 22px; border-radius: 5px; background: #eef0f2; display: inline-flex;
@@ -341,6 +343,13 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
   width: 100%; margin: 10px 0; height: 42px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 12px;
   font-size: 16px; /* iPhone が拡大しないよう 16px 以上 */
 }
+.sh-memo-sug { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 10px; }
+.sh-memo-sug[hidden] { display: none; }
+.memo-chip {
+  border: 1px solid var(--line-strong); background: #fafbfc; border-radius: 999px;
+  padding: 6px 12px; font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.memo-chip:active { background: var(--accent-soft); }
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .keypad button {
   height: 52px; border: 1px solid var(--line); background: #fafbfc; border-radius: 10px; font-size: 22px;

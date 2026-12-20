@@ -308,6 +308,7 @@
     setEntryItem(null);
     F.amount.value = '';
     F.memo.value = '';
+    hideMemoDD();
     S.editingId = null;
     $('#entry').classList.remove('editing');
     F.state.textContent = '';
@@ -316,6 +317,52 @@
     if (monthOf(S.entry.date) === S.month) return S.entry.date;
     if (monthOf(todayYmd()) === S.month) return todayYmd();
     return S.month + '-01';
+  }
+
+  // ───────── 備考の候補 ─────────
+  /** 自分が同じ分類・内訳で使った備考を、よく使った順（同じ回数なら新しい順）に。typed があればそれを含むものだけ */
+  function memoCandidates(catId, itemId, typed, limit = 8) {
+    if (!catId || !itemId || !me()) return [];
+    const q = String(typed || '').trim().toLowerCase();
+    const m = new Map();
+    for (const t of Store.all()) {
+      if (t.recorder !== me() || t.categoryId !== catId || t.itemId !== itemId) continue;
+      const memo = String(t.memo || '').trim();
+      if (!memo) continue;
+      const x = m.get(memo) || { memo, n: 0, last: '' };
+      x.n++;
+      if (t.date > x.last) x.last = t.date;
+      m.set(memo, x);
+    }
+    return [...m.values()]
+      .filter((x) => !q || (x.memo.toLowerCase().includes(q) && x.memo.toLowerCase() !== q))
+      .sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0))
+      .slice(0, limit)
+      .map((x) => x.memo);
+  }
+
+  // PC の備考欄の候補一覧
+  const MD = { list: [], idx: -1 };
+  function showMemoDD() {
+    const dd = $('#dd-memo');
+    MD.list = memoCandidates(S.entry.catId, S.entry.itemId, F.memo.value);
+    MD.idx = -1;
+    if (!MD.list.length) { dd.hidden = true; return; }
+    dd.innerHTML = '<div class="dd-title">前に使った備考</div>'
+      + MD.list.map((x, i) => `<div class="opt" data-i="${i}">${esc(x)}</div>`).join('')
+      + '<div class="dd-hint">↓↑ で選んで Enter</div>';
+    dd.hidden = false;
+  }
+  function hideMemoDD() { $('#dd-memo').hidden = true; MD.list = []; MD.idx = -1; }
+  const memoDDOpen = () => !$('#dd-memo').hidden && MD.list.length > 0;
+  function moveMemoSel(d) {
+    MD.idx = Math.max(-1, Math.min(MD.list.length - 1, MD.idx + d));
+    $('#dd-memo').querySelectorAll('.opt').forEach((o, i) => o.classList.toggle('on', i === MD.idx));
+  }
+  function pickMemo(text) {
+    F.memo.value = text;
+    hideMemoDD();
+    F.memo.focus();
   }
 
   // コンボ（一覧）の表示
@@ -419,6 +466,14 @@
       const o = e.target.closest('.opt'); if (o) pickItem(item(o.dataset.id));
     });
 
+    F.memo.addEventListener('focus', showMemoDD);
+    F.memo.addEventListener('input', showMemoDD);
+    F.memo.addEventListener('blur', hideMemoDD);
+    $('#dd-memo').addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      const o = e.target.closest('.opt'); if (o) pickMemo(MD.list[Number(o.dataset.i)]);
+    });
+
     F.amount.addEventListener('focus', () => setTimeout(() => { if (document.activeElement === F.amount) F.amount.select(); }, 0));
     F.amount.addEventListener('input', () => {
       const v = toHalf(F.amount.value);
@@ -430,6 +485,11 @@
     $('#entry').addEventListener('keydown', (e) => {
       if (e.isComposing) return;
       const id = e.target.id;
+      if (id === 'f-memo' && memoDDOpen()) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); moveMemoSel(e.key === 'ArrowDown' ? 1 : -1); return; }
+        if (e.key === 'Enter' && MD.idx >= 0) { e.preventDefault(); pickMemo(MD.list[MD.idx]); return; }
+        if (e.key === 'Escape') { e.preventDefault(); hideMemoDD(); return; }
+      }
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         enterListMode();
@@ -601,12 +661,22 @@
         <div class="amount-display ${(isIncome ? !SH.neg : SH.neg) ? 'income' : ''}"><small>${kindLabel}</small><span id="sh-amount">${SH.neg ? '−' : ''}${SH.amount ? yen(Number(SH.amount)) : '0'}</span><small>円</small></div>
         <button type="button" class="neg-toggle ${SH.neg ? 'on' : ''}" id="sh-neg" aria-pressed="${SH.neg}">${isIncome ? '− マイナスにする' : '− 戻り（立て替えの回収など）'}</button>
         <input class="sh-memo" id="sh-memo" placeholder="備考（なくても可）" autocomplete="off">
+        <div class="sh-memo-sug" id="sh-memo-sug"></div>
         <div class="keypad">
           ${['7', '8', '9', '4', '5', '6', '1', '2', '3', '00', '0', '⌫'].map((k) => `<button type="button" data-key="${k}" class="${k === '⌫' ? 'bs' : ''}">${k}</button>`).join('')}
         </div>
         <button type="button" class="btn primary save" id="sh-save">${SH.id ? '修正を保存' : '保存'}</button>`;
       $('#sh-memo').value = SH.memo;
+      renderSheetMemoSug();
     }
+  }
+  /** スマホの備考の候補（押すと入る） */
+  function renderSheetMemoSug() {
+    const el = $('#sh-memo-sug');
+    if (!el) return;
+    const list = memoCandidates(SH.catId, SH.itemId, SH.memo, 6);
+    el.innerHTML = list.map((x) => `<button type="button" class="memo-chip" data-memo="${esc(x)}">${esc(x)}</button>`).join('');
+    el.hidden = !list.length;
   }
 
   function sheetKey(k) {
@@ -667,11 +737,15 @@
       } else if (b.id === 'sh-neg') {
         SH.memo = ($('#sh-memo') || {}).value ?? SH.memo;
         SH.neg = !SH.neg; renderSheet();
+      } else if (b.dataset.memo !== undefined) {
+        SH.memo = b.dataset.memo;
+        $('#sh-memo').value = SH.memo;
+        renderSheetMemoSug();
       } else if (b.id === 'sh-save') {
         saveSheet();
       }
     });
-    $('#sh-body').addEventListener('input', (e) => { if (e.target.id === 'sh-memo') SH.memo = e.target.value; });
+    $('#sh-body').addEventListener('input', (e) => { if (e.target.id === 'sh-memo') { SH.memo = e.target.value; renderSheetMemoSug(); } });
   }
 
   /** シートを開いているときのキー操作（iPad の外付けキーボードなど） */
