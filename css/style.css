@@ -474,7 +474,8 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
   --now-bg: rgba(15, 118, 110, .06);
   border-collapse: separate; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 100%;
 }
-.rp-table th, .rp-table td { padding: 0 10px; height: 32px; white-space: nowrap; border-bottom: 1px solid #eef0f2; }
+.rp-table { --rule: #e6e8eb; }
+.rp-table th, .rp-table td { padding: 0 10px; height: 32px; white-space: nowrap; border-bottom: 1px solid var(--rule); }
 .rp-table thead th {
   position: sticky; top: 0; z-index: 2; background: #37414b; color: #e8ecef; font-size: 12px; font-weight: 600;
   border-bottom: 0; height: 36px;
@@ -494,13 +495,6 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 .rp-table.unit-day td.num, .rp-table.unit-day th.num { min-width: 64px; }
 .rp-table .rp-total { font-weight: 700; background: #f6f7f8; border-left: 2px solid var(--line-strong); }
 .rp-table thead .rp-total { background: #222a31; color: #fff; }
-/* 合計の列: 収入（支出）合計のうちの割合を下に細い帯で出す */
-.rp-table td.rp-total.bar { position: relative; }
-.rp-table.compare td.rp-total.bar::after { display: none; }
-.rp-table td.rp-total.bar::after {
-  content: ""; position: absolute; left: 8px; bottom: 2px; height: 3px; border-radius: 2px;
-  width: calc((100% - 16px) * var(--w) / 100); background: var(--k, var(--accent)); opacity: .55;
-}
 /* 収入・支出の見出しの帯 */
 .rp-section th, .rp-section td {
   background: var(--k-soft) !important; color: var(--k); font-size: 13px; font-weight: 800; letter-spacing: .1em; height: 30px;
@@ -511,14 +505,14 @@ tbody tr.rp-section:first-child th, tbody tr.rp-section:first-child td { border-
 tr.k-income { --k: var(--inc); --k-soft: var(--inc-soft); --k-sum: var(--inc-sum); }
 tr.k-expense { --k: var(--exp); --k-soft: var(--exp-soft); --k-sum: var(--exp-sum); }
 .rp-cat .rp-name { font-weight: 600; }
-.rp-cat th, .rp-cat td { border-bottom-color: #e6e8eb; }
-.rp-item th, .rp-item td { height: 28px; font-size: 13px; background: #fbfbfc; border-bottom-color: #f2f3f5; }
+.rp-item th, .rp-item td { height: 28px; font-size: 13px; background: #fbfbfc; }
 .rp-table .rp-item .rp-name { padding-left: 34px; color: var(--muted); background: #fbfbfc; }
 .rp-item td { color: #4b5258; }
 .rp-item td.rp-total { font-weight: 600; }
 .caret { display: inline-block; width: 16px; color: var(--muted); font-size: 11px; }
 /* 収入合計・支出合計 */
-.rp-table tr.rp-sum th, .rp-table tr.rp-sum td { font-weight: 800; height: 36px; background: var(--k-sum); color: var(--k); border-top: 1px solid var(--k); border-bottom: 0; }
+.rp-table tr.rp-sum th, .rp-table tr.rp-sum td { font-weight: 800; height: 36px; background: var(--k-sum); color: var(--k); border-bottom: 0; }
+.rp-table tr:not(.rp-section):has(+ tr.rp-sum) > * { border-bottom-color: var(--k); }
 tr.rp-sum th.rp-name { box-shadow: inset 4px 0 0 var(--k); padding-left: 14px; }
 tr.rp-sum td.rp-total { background: var(--k); color: #fff; font-size: 15px; }
 tr.rp-person th { font-weight: 600; }
@@ -531,11 +525,11 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
 /* 内訳別: 分類の行を小計の見出しにして、内訳のまとまりごとに区切る */
 .rp-table.axis-item tr.rp-cat th, .rp-table.axis-item tr.rp-cat td {
   background-color: var(--k-soft); font-weight: 700; height: 34px;
-  border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line);
 }
+/* 線は行の下側だけに引く（上下で二重にならないように）。まとまりの境だけ濃くする */
+.rp-table.axis-item tr:not(.rp-section):has(+ tr.rp-cat) > * { border-bottom-color: var(--line-strong); }
 .rp-table.axis-item tr.rp-cat th.rp-name { box-shadow: inset 4px 0 0 var(--k); color: var(--k); }
 .rp-table.axis-item tr.rp-cat td.rp-total { background-color: var(--k-sum); }
-.rp-table.axis-item tr.rp-section + tr.rp-cat th, .rp-table.axis-item tr.rp-section + tr.rp-cat td { border-top: 0; }
 .rp-table.axis-item tr.rp-item th, .rp-table.axis-item tr.rp-item td { background-color: var(--surface); font-size: 13.5px; height: 31px; }
 .rp-table.axis-item tr.rp-item .rp-name { padding-left: 30px; color: #3d444b; }
 .rp-table.axis-item tr.rp-item .rp-name::before { content: "└"; color: var(--line-strong); margin-right: 6px; }
@@ -776,7 +770,6 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   body.print-report .rp-table .rp-name { min-width: 0; max-width: none; }
   body.print-report .rp-table tr.sel td, body.print-report .rp-table tr.sel th.rp-name { background: transparent !important; box-shadow: none; }
   body.print-report .rp-section th, body.print-report .rp-section td { border-top-width: 0; }
-  body.print-report .rp-table td.rp-total.bar::after { display: none; }
   body.print-report .rp-table * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.print-report .rp-prev { font-size: 0.8em; line-height: 1.1; }
   body.print-report tr.rp-memo td.memo { font-size: 0.9em; max-width: none; line-height: 1.1; }

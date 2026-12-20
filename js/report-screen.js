@@ -189,15 +189,6 @@ const ReportScreen = (() => {
       : R.unit === 'year' ? String(now.getFullYear())
         : `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     const nowJ = ps.findIndex((p) => p.key === thisKey);
-    const kindTotal = {};
-    for (const r of R.rows) if (r.type === 'sum') kindTotal[r.kind] = r.total;
-    /** 合計の列に、収入（支出）合計のうちの割合を細い帯で出す */
-    const share = (r) => {
-      if (r.type !== 'cat' && r.type !== 'item') return '';
-      const all = kindTotal[r.kind];
-      if (!(all > 0) || !(r.total > 0)) return '';
-      return ` style="--w:${Math.min(100, (r.total / all) * 100).toFixed(1)}" title="${r.kind === 'income' ? '収入' : '支出'}合計の ${Math.round((r.total / all) * 100)}%"`;
-    };
     const head = `<thead><tr><th class="rp-name">${nameHead}</th>`
       + ps.map((p) => `<th class="num ${p.dow === 0 ? 'sun' : p.dow === 6 ? 'sat' : ''} ${p.key === thisKey ? 'now' : ''}">${p.label}${p.sub ? `<small>${p.sub}</small>` : ''}</th>`).join('')
       + '<th class="num rp-total">合計</th></tr></thead>';
@@ -207,7 +198,7 @@ const ReportScreen = (() => {
       return `<tr class="rp-${r.type} ${r.kind ? 'k-' + r.kind : ''} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
         <th class="rp-name">${caret}${App.esc(r.label)}</th>
         ${r.vals.map((v, j) => cell(v, r.type, r.prev ? r.prev[j] : null, j, j === nowJ)).join('')}
-        <td class="num rp-total ${r.total < 0 ? 'neg' : ''} ${share(r) ? 'bar' : ''}"${share(r)}>${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
+        <td class="num rp-total ${r.total < 0 ? 'neg' : ''}"}>${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
       </tr>`;
     }).join('') + memoRow();
     $('#rp-table').className = 'rp-table unit-' + R.unit + ' axis-' + R.axis + (R.compare && R.unit === 'month' ? ' compare' : '');
