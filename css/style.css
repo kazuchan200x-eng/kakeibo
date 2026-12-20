@@ -493,9 +493,8 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 .caret { display: inline-block; width: 16px; color: var(--muted); font-size: 11px; }
 tr.rp-sum th, tr.rp-sum td { font-weight: 700; }
 tr.rp-sum th, tr.rp-sum td { background: #f7f9f9; border-top: 1px solid var(--line); }
-tr.rp-net th, tr.rp-net td { font-weight: 700; background: var(--accent-soft); }
 tr.rp-person th { font-weight: 600; }
-tr.rp-cat, tr.rp-item, tr.rp-person, tr.rp-sum, tr.rp-net { cursor: pointer; }
+tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
 .rp-table tbody tr:hover td, .rp-table tbody tr:hover th.rp-name { background-color: #f6f8f8; }
 .rp-table tr.sel td, .rp-table tr.sel th.rp-name { background: #d6ece8 !important; }
 .rp-table tr.sel th.rp-name { box-shadow: inset 3px 0 0 var(--accent); }
