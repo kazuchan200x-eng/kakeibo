@@ -19,6 +19,8 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toHalf = (s) => s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
   const isNarrow = () => window.matchMedia('(max-width: 767px)').matches;
+  /** 指で触る端末（iPad など）。日付欄に勝手にフォーカスするとキーボードが出て一覧が隠れるので、自動では移さない */
+  const isTouch = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
   /** 押された数字（IME がオンでも e.code から読む） */
   const digitOf = (e) => {
@@ -351,7 +353,7 @@
     S.sel = -1;
     clearEntry();
     render();
-    F.date.focus();
+    autoFocusDate();
   }
 
   function startEdit(t) {
@@ -365,14 +367,14 @@
     $('#entry').classList.add('editing');
     F.state.textContent = '修正中（Esc で取消）';
     render();
-    F.date.focus();
+    autoFocusDate();
   }
 
   function cancelEntry() {
     const wasEditing = !!S.editingId;
     clearEntry();
     if (wasEditing) { S.sel = -1; render(); }
-    F.date.focus();
+    autoFocusDate();
   }
 
   function shake(el) {
@@ -471,7 +473,7 @@
   function leaveListMode() {
     S.sel = -1;
     render();
-    if (S.view === 'me') F.date.focus();
+    if (S.view === 'me') autoFocusDate();
   }
 
   function bindRows() {
@@ -727,8 +729,13 @@
     if (name === 'master') MasterScreen.open();
     if (name === 'report') ReportScreen.open();
   }
+  /** 日付欄へ自動でフォーカス（タッチ端末ではしない。開いていたキーボードも閉じる） */
+  function autoFocusDate() {
+    if (isTouch()) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); return; }
+    F.date.focus();
+  }
   function focusHome() {
-    if (isNarrow()) return;
+    if (isNarrow() || isTouch()) return;
     if (S.view === 'me') F.date.focus();
     else { if (S.sel < 0) S.sel = 0; render(); $('#rows').focus(); }
   }
