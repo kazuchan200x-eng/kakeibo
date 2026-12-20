@@ -525,19 +525,21 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
 .rp-table tr.sel th.rp-name { box-shadow: inset 4px 0 0 var(--accent); }
 .rp-table td.neg { color: var(--neg); }
 /* 内訳別: 分類の行を小計の見出しにして、内訳のまとまりごとに区切る */
-.rp-table.axis-item tr.rp-cat th, .rp-table.axis-item tr.rp-cat td {
-  background-color: var(--k-soft); font-weight: 700; height: 34px;
-}
-/* 線は行の下側だけに引く（上下で二重にならないように）。まとまりの境だけ濃くする */
-.rp-table.axis-item tr:not(.rp-section):has(+ tr.rp-cat) > * { border-bottom-color: var(--line-strong); }
+/* 内訳別: 分類ごとに、その分類と内訳の行をまとめて白・薄い灰色の交互の地にする */
+.rp-table.axis-item { --band0: var(--surface); --band0-total: #f6f7f8; --band1: #edf0f3; --band1-total: #e3e7eb; }
+.rp-table.axis-item tr.rp-cat > *, .rp-table.axis-item tr.rp-item > * { background-color: var(--band0); }
+.rp-table.axis-item tr.rp-cat > .rp-total, .rp-table.axis-item tr.rp-item > .rp-total { background-color: var(--band0-total); }
+.rp-table.axis-item tr.odd > * { background-color: var(--band1); }
+.rp-table.axis-item tr.odd > .rp-total { background-color: var(--band1-total); }
+/* 分類の行: 太字・色文字と左の色の線で、まとまりの頭だと分かるように */
+.rp-table.axis-item tr.rp-cat > * { font-weight: 700; height: 34px; }
 .rp-table.axis-item tr.rp-cat th.rp-name { box-shadow: inset 4px 0 0 var(--k); color: var(--k); }
-.rp-table.axis-item tr.rp-cat td.rp-total { background-color: var(--k-sum); }
-.rp-table.axis-item tr.rp-item th, .rp-table.axis-item tr.rp-item td { background-color: var(--surface); font-size: 13.5px; height: 31px; }
-.rp-table.axis-item tr.rp-item .rp-name { padding-left: 30px; color: #3d444b; }
+.rp-table.axis-item tr:not(.rp-section):has(+ tr.rp-cat) > * { border-bottom-color: var(--line-strong); }
+.rp-table.axis-item tr.rp-item > * { font-size: 13.5px; height: 31px; }
+.rp-table.axis-item tr.rp-item th.rp-name { padding-left: 30px; color: #3d444b; box-shadow: inset 4px 0 0 color-mix(in srgb, var(--k) 35%, transparent); }
 .rp-table.axis-item tr.rp-item .rp-name::before { content: "└"; color: var(--line-strong); margin-right: 6px; }
 .rp-table.axis-item tr.rp-item td { color: var(--text); }
-.rp-table.axis-item tr.rp-item td.rp-total { background-color: #f6f7f8; }
-.rp-table.axis-item tbody tr.rp-item:hover td, .rp-table.axis-item tbody tr.rp-item:hover th.rp-name { background-color: #f1f5f5; }
+.rp-table.axis-item tbody tr.rp-cat:hover > *, .rp-table.axis-item tbody tr.rp-item:hover > * { background-color: #e6eff0; }
 .fam-only[hidden] { display: none !important; }
 
 /* ═════════ スマホ（幅 767px まで） ═════════ */

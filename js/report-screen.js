@@ -111,14 +111,16 @@ const ReportScreen = (() => {
 
     for (const [kind, name] of kinds) {
       rows.push({ type: 'section', label: name, kind });
+      let band = 0; // 内訳別: 分類ごとに地の色を交互にする（収入・支出ごとに白から始める）
       for (const c of cats().filter((x) => x.kind === kind)) {
         const has = byCat.has(c.id);
         if (c.hidden && !has) continue; // 非表示で、明細もない分類は出さない
         const items = c.items.slice().sort((a, b) => a.no - b.no)
           .filter((i) => !i.excluded && (!i.hidden || byItem.has(i.id)));
         const open = R.axis === 'item' || R.expanded.has(c.id);
-        rows.push(row('cat', `${c.no} ${c.name}`, byCat.get(c.id), { kind, catId: c.id, open, expandable: items.length > 0 && R.axis === 'cat' }));
-        if (open) for (const i of items) rows.push(row('item', `${i.no} ${i.name}`, byItem.get(i.id), { kind, catId: c.id, itemId: i.id }));
+        const odd = band++ % 2 === 1;
+        rows.push(row('cat', `${c.no} ${c.name}`, byCat.get(c.id), { kind, odd, catId: c.id, open, expandable: items.length > 0 && R.axis === 'cat' }));
+        if (open) for (const i of items) rows.push(row('item', `${i.no} ${i.name}`, byItem.get(i.id), { kind, odd, catId: c.id, itemId: i.id }));
       }
       rows.push(row('sum', name + '合計', byKind.get(kind), { kind }));
     }
@@ -195,7 +197,7 @@ const ReportScreen = (() => {
     const body = R.rows.map((r, i) => {
       if (r.type === 'section') return `<tr class="rp-section k-${r.kind}"><th class="rp-name">${r.label}</th><td colspan="${ps.length + 1}"></td></tr>`;
       const caret = r.expandable ? `<span class="caret">${r.open ? '▾' : '▸'}</span>` : (r.type === 'cat' ? '<span class="caret"></span>' : '');
-      return `<tr class="rp-${r.type} ${r.kind ? 'k-' + r.kind : ''} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
+      return `<tr class="rp-${r.type} ${r.kind ? 'k-' + r.kind : ''} ${r.odd ? 'odd' : ''} ${i === R.sel ? 'sel' : ''}" data-i="${i}">
         <th class="rp-name">${caret}${App.esc(r.label)}</th>
         ${r.vals.map((v, j) => cell(v, r.type, r.prev ? r.prev[j] : null, j, j === nowJ)).join('')}
         <td class="num rp-total ${r.total < 0 ? 'neg' : ''}"}>${yen(r.total)}${r.prev && (r.prevTotal || r.total) ? `<small class="rp-prev">${yen(r.prevTotal)}${ratio(r.total, r.prevTotal) ? `<b>${ratio(r.total, r.prevTotal)}</b>` : ''}</small>` : ''}</td>
