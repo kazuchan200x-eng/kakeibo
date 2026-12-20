@@ -13,6 +13,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- 文字の大きさ（端末ごと）。描く前に当てて、ちらつかないようにする -->
+  <script>try { var fs = localStorage.getItem('kakeibo.fontSize'); if (fs === 's' || fs === 'l') document.documentElement.dataset.fs = fs; } catch (e) {}</script>
 </head>
 <body>
   <header class="topbar">
@@ -144,6 +146,12 @@
         <p class="help-link"><a href="guide.html">📖 使い方を見る</a><span class="muted pc-only">（どの画面でも <kbd>F1</kbd> で開けます）</span></p>
         <h3>この端末で入力する人</h3>
         <div class="who-buttons" id="who-buttons"></div>
+        <h3>文字の大きさ（この端末だけ）</h3>
+        <div class="seg fs-seg" id="fs-buttons" role="group" aria-label="文字の大きさ">
+          <button type="button" data-fs="s">小さめ</button>
+          <button type="button" data-fs="m">ふつう</button>
+          <button type="button" data-fs="l">大きめ</button>
+        </div>
         <h3>同期（Google スプレッドシート）</h3>
         <p class="muted">家族の端末すべてに、同じ URL と合言葉を入れます。</p>
         <div class="form-grid">

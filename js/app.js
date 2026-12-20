@@ -249,8 +249,25 @@
     const ns = Store.sampleCount();
     $('#btn-clear-sample').hidden = !ns;
     $('#btn-clear-sample').textContent = `見本の明細を消す（${ns}件）`;
+    renderFontSize();
     renderSyncInfo();
     if (typeof PWA !== 'undefined') PWA.renderInstall();
+  }
+
+  // ───────── 文字の大きさ（端末ごと） ─────────
+  const FS_KEY = 'kakeibo.fontSize';
+  const FS_NAME = { s: '小さめ', m: 'ふつう', l: '大きめ' };
+  function fontSize() { try { return localStorage.getItem(FS_KEY) || 'm'; } catch (e) { return 'm'; } }
+  function renderFontSize() {
+    const cur = fontSize();
+    document.querySelectorAll('#fs-buttons button').forEach((b) => b.classList.toggle('on', b.dataset.fs === cur));
+  }
+  function setFontSize(v) {
+    if (!FS_NAME[v]) return;
+    try { if (v === 'm') localStorage.removeItem(FS_KEY); else localStorage.setItem(FS_KEY, v); } catch (e) { /* 保存できなくても今の表示は変える */ }
+    if (v === 'm') delete document.documentElement.dataset.fs; else document.documentElement.dataset.fs = v;
+    renderFontSize();
+    toast(`文字の大きさを「${FS_NAME[v]}」にしました`);
   }
 
   // ───────── 入力行（PC） ─────────
@@ -794,6 +811,10 @@
       openSheet(Store.get(c.dataset.id));
     });
 
+    $('#fs-buttons').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b) setFontSize(b.dataset.fs);
+    });
     $('#who-buttons').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b || b.dataset.who === me()) return;

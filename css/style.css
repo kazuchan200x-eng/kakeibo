@@ -31,6 +31,11 @@ body {
   height: 100dvh;
   -webkit-text-size-adjust: 100%;
 }
+/* 文字の大きさ（設定・端末ごと）: 画面全体を少しだけ縮める／広げる */
+html[data-fs="s"] { --zoom: 0.92; }
+html[data-fs="l"] { --zoom: 1.1; }
+html[data-fs] body { zoom: var(--zoom); height: calc(100dvh / var(--zoom)); }
+.fs-seg { display: inline-flex; }
 button { font: inherit; color: inherit; cursor: pointer; }
 input { font: inherit; color: inherit; }
 kbd {
@@ -703,6 +708,7 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
 
 @page { size: A4 landscape; margin: 8mm; }
 @media print {
+  html[data-fs] body { zoom: 1; height: auto; }
   .topbar, .fbar, .keyhelp, .rp-controls .btn, .rp-controls .seg, .toast, .modal { display: none !important; }
   body.print-report .print-only { display: inline; }
   body.print-report, body.print-report main, body.print-report .screen:not([hidden]) { height: auto !important; min-height: 0 !important; overflow: visible !important; display: block !important; padding: 0 !important; background: #fff; }
