@@ -476,7 +476,7 @@ const BankImport = (() => {
     });
   }
 
-  return { parse, parsePdf, pdfLines, decode, norm, show, bankKeys, cardKeys, monthFromName };
+  return { parse, parsePdf, parseCsv, pdfLines, decode, norm, show, bankKeys, cardKeys, monthFromName };
 })();
 
 if (typeof module !== 'undefined') module.exports = BankImport;

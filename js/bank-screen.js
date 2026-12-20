@@ -235,8 +235,10 @@ const BankScreen = (() => {
     const pick = await pickCategory(`${md(t.date)} ${t.text}（${yen(t.amount)}円）`, first);
     if (!pick) return focusTable();
     BankStore.update(t.id, { ...pick, auto: false });
-    if (!t.parentId && t.source !== 'split') BankStore.learn(t, pick.categoryId, pick.itemId);
-    const same = t.parentId ? [] : BankStore.sameText(t);
+    // Amazon は店名がいつも同じで中身は毎回ちがうので、覚えない・まとめて付けない（分類は購入履歴から付ける）
+    const amazon = acc.kind === 'card' && AmazonOrders.isAmazonTx(t);
+    if (!amazon && !t.parentId && t.source !== 'split') BankStore.learn(t, pick.categoryId, pick.itemId);
+    const same = t.parentId || amazon ? [] : BankStore.sameText(t);
     if (same.length) {
       const ok = await App.modal(`<p>同じ摘要「${esc(t.text)}」で分類のない明細が、ほかに <b>${same.length}件</b> あります。同じ分類を付けますか？</p>`,
         [{ label: '付ける', value: true }, { label: '付けない', value: false }]);
@@ -422,8 +424,18 @@ const BankScreen = (() => {
     for (const f of files) {
       try {
         const buf = await f.arrayBuffer();
+        // Amazon の購入履歴（xlsx か、同じ見出しの CSV）。カードの明細に商品名と分類を付けるのに使う
+        if (/\.xlsx$/i.test(f.name)) {
+          const a = await AmazonOrders.parseXlsx(buf);
+          items.push(a.ok ? { name: f.name, amazon: a.orders } : { name: f.name, error: a.reason });
+          continue;
+        }
         const p = /\.pdf$/i.test(f.name) ? await BankImport.parsePdf(f.name, buf) : BankImport.parse(f.name, BankImport.decode(buf));
-        if (!p.ok) { items.push({ name: f.name, error: p.reason }); continue; }
+        if (!p.ok) {
+          const a = /\.csv$/i.test(f.name) ? AmazonOrders.parseRows(BankImport.parseCsv(BankImport.decode(buf))) : null;
+          items.push(a ? { name: f.name, amazon: a.orders } : { name: f.name, error: p.reason });
+          continue;
+        }
         const acc = BankStore.guessAccount(p, f.name, me());
         items.push({ name: f.name, p, accId: acc ? acc.id : '', payMonth: p.kind === 'card' ? p.bills[0].payMonth || '' : '' });
       } catch (e) {
@@ -435,6 +447,11 @@ const BankScreen = (() => {
     const mine = BankStore.accounts().filter((a) => a.owner === me() && !a.hidden);
     const rowsHtml = items.map((it, i) => {
       if (it.error) return `<tr><td>${esc(it.name)}</td><td colspan="3" class="neg">${esc(it.error)}</td></tr>`;
+      if (it.amazon) {
+        return `<tr><td>${esc(it.name)}<br><small class="muted">Amazon の購入履歴</small></td>
+          <td colspan="2"><small>Amazon のカード明細と金額・日付で結びつけ、商品名を備考に、分類を自動で付けます</small></td>
+          <td class="num">注文 ${it.amazon.length}件</td></tr>`;
+      }
       const p = it.p;
       const opts = mine.filter((a) => a.kind === p.kind)
         .map((a) => `<option value="${esc(a.id)}" ${a.id === it.accId ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
@@ -472,7 +489,7 @@ const BankScreen = (() => {
     const notDone = [];
     const newRows = [];
     for (const it of items) {
-      if (it.error) continue;
+      if (it.error || it.amazon) continue;
       const acc = BankStore.account(it.accId);
       if (!acc || acc.owner !== me()) { notDone.push(`${it.name}（口座・カードが選ばれていない）`); continue; }
       if (it.p.kind === 'card' && !it.payMonth) { notDone.push(`${it.name}（支払いの月がない）`); continue; }
@@ -490,9 +507,25 @@ const BankScreen = (() => {
     }
     const auto = BankStore.autoClassify(newRows);
     const matched = BankStore.matchAll();
+    // Amazon の購入履歴: 自分のカードの Amazon の明細と結びつける（カードの CSV を取り込んだあとに）
+    const orders = items.filter((x) => x.amazon).flatMap((x) => x.amazon);
+    let amz = null;
+    if (orders.length) {
+      const cards = BankStore.all().filter((t) => t.account.startsWith('card:') && t.owner === me());
+      amz = AmazonOrders.plan(orders, cards);
+      BankStore.updateMany(amz.patches);
+      if (!lastAcc && amz.pairs.length) {
+        const t = amz.pairs[amz.pairs.length - 1].tx;
+        B.accId = t.account.slice(t.account.indexOf(':') + 1); B.month = t.payMonth || B.month; B.mode = 'list'; B.sel = -1;
+      }
+    }
     if (lastAcc) { B.accId = lastAcc; B.month = lastMonth; B.mode = 'list'; B.sel = -1; }
     render();
-    const msg = [`${added}件を取り込みました`];
+    const msg = items.some((x) => x.p) ? [`${added}件を取り込みました`] : [];
+    if (amz) {
+      msg.push(`Amazon の注文 ${amz.matched}件 を、カードの明細と結びつけました（商品名を備考に入れ、${amz.classified}件に分類を付けました）`);
+      if (amz.unmatchedTxs.length) msg.push(`Amazon のカード明細のうち ${amz.unmatchedTxs.length}件 は、同じ金額の注文が見つかりませんでした（まとめて請求された注文など。手で分類してください）`);
+    }
     if (skipped) msg.push(`取り込み済みの ${skipped}件 はとばしました`);
     if (before) msg.push(`取り込み開始の月より前の支払い分 ${before}件 は取り込みませんでした（口座の設定の「取り込み開始」）`);
     if (auto) msg.push(`${auto}件に自動で分類を付けました`);
