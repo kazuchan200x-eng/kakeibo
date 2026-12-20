@@ -165,7 +165,7 @@ const ReportScreen = (() => {
         <button type="button" class="btn rp-csv" data-csv="1">CSV に書き出す <kbd class="pc-only">E</kbd></button>
       </span>
     </div>
-    <div class="rp-caption"><span class="print-only">ささおけの家計簿　</span>${t.text}${R.compare && R.unit === 'month' ? `　<span class="muted">小さい数字は ${R.year - 1}年（前年）と前年比</span>` : ''}　<span class="muted">対象外の明細${R.range === 'all' ? '・照合待ちのカード明細' : ''}は含みません</span>
+    <div class="rp-caption"><span class="print-only">ささおけの家計簿　</span>${t.text}${R.compare && R.unit === 'month' ? `　<span class="muted">小さい数字は ${R.year - 1}年（前年）と前年比</span>` : ''}<span class="rp-note">　<span class="muted">対象外の明細${R.range === 'all' ? '・照合待ちのカード明細' : ''}は含みません</span></span>
       ${R.range === 'all' && R.uncat.n ? `<button type="button" class="btn small rp-uncat" data-uncat="1">⚠ 分類のない口座の明細 ${R.uncat.n}件（入金 ${yen(R.uncat.inAmt)} / 出金 ${yen(R.uncat.outAmt)}）は含みません → 口座の画面で付ける</button>` : ''}
       <span class="print-only muted">　印刷日 ${new Date().toLocaleDateString('ja-JP')}</span></div>`;
     $('#rp-controls').innerHTML = h;

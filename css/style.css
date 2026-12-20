@@ -758,7 +758,7 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .topbar, .fbar, .keyhelp, .rp-controls .btn, .rp-controls .seg, .toast, .modal { display: none !important; }
   body.print-report .print-only { display: inline; }
   body.print-report, body.print-report main, body.print-report .screen:not([hidden]) { height: auto !important; min-height: 0 !important; overflow: visible !important; display: block !important; padding: 0 !important; background: #fff; }
-  body.print-report .rp-line { display: none; }
+  body.print-report .rp-line, body.print-report .rp-note { display: none; }
   body.print-report .rp-caption { font-size: 9pt; margin: 0 0 2mm; }
   body.print-report .rp-wrap { overflow: visible !important; border: 0; max-height: none !important; }
   body.print-report .rp-table { width: 100%; min-width: 0; font-size: var(--pr-fs, 7.5pt); line-height: 1.15; }
