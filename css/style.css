@@ -1178,3 +1178,30 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .bk-pay { background: #d6eee9; border-radius: var(--radius); padding: 4px; }
   .bk-pay .nav { width: 38px; height: 34px; background: var(--surface); }
 }
+
+/* ── 分ける: 元の金額・分けた合計・残りの札、行ごとに区分の線 ── */
+.bk-split-src { margin-bottom: 8px !important; }
+.bk-split-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+.bk-split-sum > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 5px 8px; display: flex; flex-direction: column; }
+.bk-split-sum span { font-size: 11px; font-weight: 600; color: var(--muted); }
+.bk-split-sum b { align-self: flex-end; font-size: 16px; }
+.bk-split-sum .rest.ok { background: var(--accent-soft); border-color: var(--accent); }
+.bk-split-sum .rest.ok b { color: var(--accent); }
+.bk-split-sum .rest.ng { background: #fdecec; border-color: #e7b8bb; }
+.bk-split-sum .rest.ng b, .bk-split-sum .rest.ng span { color: var(--neg); }
+.bk-split-row { padding: 6px 8px 6px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: inset 4px 0 0 var(--exp); }
+.bk-split-row.k-income { box-shadow: inset 4px 0 0 var(--inc); }
+.bk-split-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-split-row .bk-amt input { font-size: 16px !important; color: var(--exp); }
+.bk-split-row.k-income .bk-amt input { color: var(--inc); }
+@media (max-width: 767px) {
+  .bk-split-row { grid-template-columns: minmax(0, 1fr) 130px; grid-template-areas: "n a" "m m"; gap: 6px 8px; margin-bottom: 8px; }
+  .bk-split-row .nm { grid-area: n; font-size: 14px; }
+  .bk-split-row .bk-amt { grid-area: a; }
+  .bk-split-row .memo { grid-area: m; }
+  .bk-split-row .bk-in { min-height: 40px; font-size: 16px; width: 100%; }
+  .modal-panel:has(.bk-split) .modal-buttons { display: grid; grid-template-columns: 1fr 1fr; }
+  .modal-panel:has(.bk-split) .modal-buttons .btn.primary,
+  .modal-panel:has(.bk-split) .modal-buttons .btn:last-child,
+  .modal-panel:has(.bk-split) .modal-buttons .btn.danger { grid-column: 1 / -1; }
+}

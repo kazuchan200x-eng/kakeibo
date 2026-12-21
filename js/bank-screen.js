@@ -335,14 +335,24 @@ const BankScreen = (() => {
       const rest = t.amount - sum;
       const list = parts.map((p, i) => {
         const f = itemOf(p.itemId);
-        return `<div class="bk-split-row"><span>${f ? esc(`${f.c.name} / ${f.i.name}`) : '?'}</span>
-          <input class="bk-in num" data-k="${i}" inputmode="numeric" value="${p.amount || ''}"><input class="bk-in" data-m="${i}" placeholder="備考" value="${esc(p.memo || '')}"></div>`;
+        return `<div class="bk-split-row ${f ? `k-${f.c.kind}` : ''}"><span class="nm">${f ? `<b>${esc(`${f.c.no} ${f.c.name}`)}</b> › ${esc(`${f.i.no} ${f.i.name}`)}` : '?'}</span>
+          <span class="bk-amt"><input class="bk-in num" data-k="${i}" inputmode="numeric" value="${p.amount || ''}" placeholder="0"><span>円</span></span><input class="bk-in memo" data-m="${i}" placeholder="備考" value="${esc(p.memo || '')}"></div>`;
       }).join('');
-      const v = await App.modal(`<h3>分ける</h3><p class="muted">${md(t.date)} ${esc(t.text)} <b>${yen(t.amount)}円</b></p>
-        <div class="bk-split">${list || '<p class="muted">「分類を足す」で行を足してください。</p>'}</div>
-        <p>残り <b class="${rest ? 'neg' : ''}">${yen(rest)}円</b>${parts.length ? '（金額を直したら「計算し直す」）' : ''}</p>`,
-      [{ label: '保存', value: 'save' }, { label: '分類を足す', value: 'add' }, { label: '計算し直す', value: 'calc' },
+      const pr = App.modal(`<h3>分ける</h3><p class="muted bk-split-src">${md(t.date)} ${esc(t.text)}</p>
+        <div class="bk-split-sum"><div><span>元の金額</span><b>${yen(t.amount)}</b></div><div><span>分けた合計</span><b id="bk-split-total">${yen(sum)}</b></div>
+          <div class="rest ${rest ? 'ng' : 'ok'}" id="bk-split-restbox"><span>残り</span><b id="bk-split-rest">${yen(rest)}</b></div></div>
+        <div class="bk-split">${list || '<p class="muted">「＋ 分類を足す」で行を足してください。</p>'}</div>`,
+      [{ label: '保存', value: 'save' }, { label: '＋ 分類を足す', value: 'add' },
         ...(parts.length ? [{ label: '最後の行を消す', value: 'pop' }] : []), ...(cur.length ? [{ label: '分けるのをやめる', value: 'clear', cls: 'danger' }] : []), { label: 'やめる', value: false }]);
+      // 金額を打つと、合計と残りをその場で計算し直す
+      const recalc = () => {
+        const s2 = [...document.querySelectorAll('#modal-body [data-k]')].reduce((a, el) => a + (Number(el.value.normalize('NFKC').replace(/[^\d-]/g, '')) || 0), 0);
+        document.getElementById('bk-split-total').textContent = yen(s2);
+        document.getElementById('bk-split-rest').textContent = yen(t.amount - s2);
+        document.getElementById('bk-split-restbox').className = `rest ${t.amount - s2 ? 'ng' : 'ok'}`;
+      };
+      document.querySelectorAll('#modal-body [data-k]').forEach((el) => el.addEventListener('input', recalc));
+      const v = await pr;
       document.querySelectorAll('#modal-body [data-k]').forEach((el) => { parts[Number(el.dataset.k)].amount = Number(el.value.replace(/[^\d-]/g, '')) || 0; });
       document.querySelectorAll('#modal-body [data-m]').forEach((el) => { parts[Number(el.dataset.m)].memo = el.value.trim(); });
       if (!v) break;
