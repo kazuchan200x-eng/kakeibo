@@ -162,10 +162,11 @@
     $('#l-head').innerHTML =
       ['日付', fam ? '記入者' : null, '分類', '内訳', '収入', '支出', '残高', '備考']
         .filter((x) => x !== null)
-        .map((h) => `<div class="cell ${['収入', '支出', '残高'].includes(h) ? 'num' : ''}">${h}</div>`).join('');
+        .map((h) => `<div class="cell ${['収入', '支出', '残高'].includes(h) ? 'num' : ''} ${h === '残高' ? 'bal' : ''}">${h}</div>`).join('');
 
     const html = [];
     let prevDate = null;
+    let day = -1; // 日ごとに地の色を交互にする
     if (!data.rows.length) {
       html.push(`<div class="empty">この月の明細はまだありません。${fam ? '' : '上の行から入力できます。'}</div>`);
     }
@@ -173,7 +174,10 @@
       const t = r.t, c = cat(t.categoryId), i = item(t.itemId);
       const repeat = t.date === prevDate;
       prevDate = t.date;
+      if (!repeat) day++;
       const cls = ['grid', 'row'];
+      if (day % 2 === 1) cls.push('oddday');
+      if (!repeat && idx > 0) cls.push('newday');
       if (idx === S.sel) cls.push('sel');
       if (t.id === S.editingId) cls.push('editing');
       if (r.ex) cls.push('excluded');
@@ -185,7 +189,7 @@
         <div class="cell">${esc(label(c))}</div>
         <div class="cell">${esc(label(i))}</div>
         <div class="cell num income ${back}">${isIncome ? amt(t.amount) : ''}</div>
-        <div class="cell num ${back}">${isIncome ? '' : amt(t.amount)}</div>
+        <div class="cell num out ${back}">${isIncome ? '' : amt(t.amount)}</div>
         <div class="cell num bal ${r.bal < 0 ? 'neg' : ''}">${yen(r.bal)}</div>
         <div class="cell memo">${r.ex ? '<span class="tag">対象外</span>' : ''}${!isIncome && t.amount < 0 ? '<span class="tag back">戻り</span>' : ''}${esc(t.memo)}</div>
       </div>`);
@@ -199,7 +203,7 @@
       <div class="cell"></div>
       <div class="cell muted">前月からの残高 ${yen(data.opening)}</div>
       <div class="cell num income">${amt(data.income)}</div>
-      <div class="cell num">${amt(data.expense)}</div>
+      <div class="cell num out">${amt(data.expense)}</div>
       <div class="cell num bal ${data.closing < 0 ? 'neg' : ''}">${yen(data.closing)}</div>
       <div class="cell muted">← 月末の残高${data.excluded ? `（対象外 ${data.excluded > 0 ? '+' : '−'}${yen(Math.abs(data.excluded))} を含む）` : ''}</div>`;
 
@@ -218,9 +222,9 @@
       groups.get(r.t.date).push(r);
     });
     const out = [`<div class="m-summary">
-      <div><span>収入</span><b class="income">${amt(data.income)}</b></div>
-      <div><span>支出</span><b>${amt(data.expense)}</b></div>
-      <div><span>月末の残高</span><b class="${data.closing < 0 ? 'neg' : ''}">${yen(data.closing)}</b></div>
+      <div class="in"><span>収入</span><b class="income">${amt(data.income)}</b></div>
+      <div class="out"><span>支出</span><b>${amt(data.expense)}</b></div>
+      <div class="end"><span>月末の残高</span><b class="${data.closing < 0 ? 'neg' : ''}">${yen(data.closing)}</b></div>
     </div>`];
     if (!groups.size) out.push(`<div class="empty">この月の明細はまだありません。${fam ? '' : '右下の ＋ から入力できます。'}</div>`);
     for (const [date, list] of groups) {

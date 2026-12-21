@@ -187,13 +187,24 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 .cell { padding: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .head {
-  background: #f8f9fa; border-bottom: 1px solid var(--line);
-  font-size: 12px; color: var(--muted); height: 30px;
+  background: var(--head-bg); color: var(--head-fg);
+  font-size: 12px; font-weight: 600; height: 32px;
 }
 .rows { flex: 1; min-height: 0; overflow-y: auto; outline: none; }
 .rows:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-soft); }
-.row { height: 34px; border-bottom: 1px solid #f0f1f3; cursor: pointer; font-variant-numeric: tabular-nums; }
-.row:hover { background: #fafbfc; }
+.row { height: 34px; border-bottom: 1px solid var(--rule); cursor: pointer; font-variant-numeric: tabular-nums; }
+/* 日ごとに白・薄い灰色を交互にし、日の変わり目は少し濃い線 */
+.row.oddday { background: #f3f5f7; }
+.row:has(+ .row.newday) { border-bottom-color: var(--line-strong); }
+.row:hover { background: #e9f1f1; }
+/* 収入は青、支出は橙。残高の列は地の色を変えて太く（集計・口座の画面とそろえる） */
+.row .cell.income, .foot .cell.income { font-weight: 600; }
+.row .cell.out:not(.back) { color: var(--exp); font-weight: 600; }
+.grid .cell.bal { align-self: stretch; display: flex; align-items: center; justify-content: flex-end; background: rgba(0, 0, 0, .03); border-left: 2px solid var(--line-strong); }
+.row .cell.bal { color: var(--text); font-weight: 700; }
+.row .cell.bal.neg { color: var(--neg); }
+.head .cell.bal { background: #222a31; color: #fff; border-left: 0; }
+.row.excluded .cell.out, .row.excluded .cell.income, .row.excluded .cell.bal { color: #9aa0a8; }
 .row .date.repeat { color: transparent; }
 .row .date.repeat.sun, .row .date.repeat.sat { color: transparent; }
 .row.sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
@@ -201,7 +212,6 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 .row.sel .date.repeat { color: var(--muted); }
 .row.editing { background: var(--warn-soft); }
 .row.excluded { color: #9aa0a8; }
-.row .bal { color: var(--muted); }
 .row .memo { color: var(--muted); }
 .who-cell { font-weight: 600; }
 .empty { padding: 28px 16px; color: var(--muted); text-align: center; }
@@ -233,9 +243,14 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
   border-bottom: 1px solid var(--line); padding: 10px 14px; font-size: 13px; color: var(--muted); background: #fafbfc;
 }
 .foot {
-  border-top: 1px solid var(--line); background: #f8f9fa; height: 34px; font-size: 13px; font-variant-numeric: tabular-nums;
+  background: var(--head-bg); color: #fff; height: 40px; font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 600;
 }
-.foot .num { font-weight: 700; font-size: 14px; }
+.foot .muted { color: var(--head-fg); font-weight: 400; }
+.foot .num { font-weight: 800; font-size: 15px; }
+.foot .cell.income { color: #9cc7ff; }
+.foot .cell.out { color: #ffb98a; }
+.foot .cell.bal { background: #15191d; border-left: 0; color: #fff; font-size: 16px; }
+.foot .cell.bal.neg { color: #ffa3a3; }
 .keyhelp {
   display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 7px 12px; font-size: 12px; color: var(--muted);
   border-top: 1px solid var(--line);
@@ -594,7 +609,17 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
   }
   .m-summary span { display: block; font-size: 11px; color: var(--muted); }
   .m-summary b { font-size: 16px; font-variant-numeric: tabular-nums; }
-  .m-day { font-size: 13px; font-weight: 600; color: var(--muted); padding: 14px 4px 6px; }
+  .m-summary > div { border-radius: 6px; padding: 4px 2px; }
+  .m-summary .in { background: var(--inc-soft); }
+  .m-summary .in span { color: var(--inc); }
+  .m-summary .out { background: var(--exp-soft); }
+  .m-summary .out span, .m-summary .out b { color: var(--exp); }
+  .m-summary .end { background: var(--head-bg); }
+  .m-summary .end span { color: var(--head-fg); }
+  .m-summary .end b { color: #fff; }
+  .m-summary .end b.neg { color: #ffa3a3; }
+  .m-amt:not(.income) { color: var(--exp); }
+  .m-day { font-size: 13px; font-weight: 700; color: #3d444b; padding: 14px 4px 6px; border-bottom: 1px solid var(--line-strong); margin-bottom: 6px; }
   .m-day.sun { color: var(--sun); }
   .m-day.sat { color: var(--sat); }
   .m-card {
