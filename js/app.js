@@ -876,7 +876,6 @@
       if (e.key === 'F1') return go(openGuide);
       if (e.key === 'F2' || alt === 1) return go(() => showScreen('input'));
       if (e.key === 'F3' || alt === 2) return go(() => showScreen('bank'));
-      if (e.key === 'F4' || alt === 4) return go(() => setView(S.view === 'me' ? 'family' : 'me'));
       if (e.key === 'F5' || alt === 3) return go(() => showScreen('report'));
       if (e.key === 'F9' || alt === 5) return go(() => showScreen('settings'));
       if (S.screen === 'master') { MasterScreen.keydown(e); return; }
@@ -892,7 +891,6 @@
       }
     });
 
-    document.querySelectorAll('.viewtoggle button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
     document.querySelectorAll('#tabs button, .subtabs button').forEach((b) => b.addEventListener('click', () => showScreen(b.dataset.screen)));
     $('#m-prev').addEventListener('click', () => moveMonth(-1));
     $('#m-next').addEventListener('click', () => moveMonth(1));

@@ -19,7 +19,7 @@ const ReportScreen = (() => {
     axis: 'cat', // 'cat' | 'item'
     year: now.getFullYear(), // 月別で見る年
     month: `${now.getFullYear()}-${pad(now.getMonth() + 1)}`, // 日別で見る月
-    who: 'all', // 家族全体のときの絞り込み: 'all' | 記入者名
+    who: 'all', // だれの分を集計するか: 'all'（全員）| 記入者名
     range: 'all', // 'all' 財布＋口座・カード / 'cash' 財布だけ（追加仕様書 8.1）
     compare: false, // 前年と比べる（月別のとき。追加仕様書 8.2）
     all: [], // 表のもとにした明細（金額を押したときの一覧に使う）
@@ -30,7 +30,7 @@ const ReportScreen = (() => {
     ps: [],
   };
 
-  const isFamily = () => App.view() === 'family';
+  const isFamily = () => R.who === 'all'; // 全員の分を見ているか（明細の一覧に「人」の列を出す）
   const cats = () => Store.master.categories.slice().sort((a, b) => noKey(a.no) - noKey(b.no));
   function findItem(id) {
     for (const c of Store.master.categories) {
@@ -42,7 +42,7 @@ const ReportScreen = (() => {
 
   // ───────── 計算 ─────────
   function scopeTxs() {
-    const whoOk = (r) => (!isFamily() ? r === App.me() : R.who === 'all' || r === R.who);
+    const whoOk = (r) => R.who === 'all' || r === R.who;
     let list = Store.all();
     R.uncat = { n: 0, inAmt: 0, outAmt: 0 };
     if (R.range === 'all') {
@@ -139,7 +139,7 @@ const ReportScreen = (() => {
   // ───────── 描画 ─────────
   function title() {
     const period = R.unit === 'month' ? `${R.year}年` : R.unit === 'day' ? `${Number(R.month.slice(0, 4))}年${Number(R.month.slice(5))}月` : '全期間';
-    const whom = isFamily() ? (R.who === 'all' ? '家族全体' : R.who) : App.me();
+    const whom = R.who === 'all' ? '全員' : R.who;
     return { period, whom, text: `${period} ${UNITS[R.unit]} × ${AXES[R.axis]}（${whom}・${RANGES[R.range]}）` };
   }
 
@@ -149,7 +149,6 @@ const ReportScreen = (() => {
   }
 
   function renderControls() {
-    const fam = isFamily();
     const t = title();
     const canMove = R.unit !== 'year';
     let h = `<div class="rp-line">
@@ -161,7 +160,7 @@ const ReportScreen = (() => {
       ${seg('range', RANGES, R.range, { all: 'G', cash: '' })}
       ${seg('unit', UNITS, R.unit, { month: 'M', year: 'Y', day: 'D' })}
       ${seg('axis', AXES, R.axis, { cat: 'B', item: 'U' })}
-      ${fam ? seg('who', Object.fromEntries([['all', '全員'], ...PEOPLE.map((p) => [p, p])]), R.who, Object.fromEntries([['all', 'K'], ...PEOPLE.map((p) => [p, ''])])) : ''}
+      ${seg('who', Object.fromEntries([['all', '全員'], ...PEOPLE.map((p) => [p, p])]), R.who, Object.fromEntries([['all', 'K'], ...PEOPLE.map((p) => [p, ''])]))}
       <span class="rp-right">
         ${R.unit === 'month' ? `<button type="button" class="btn ${R.compare ? 'primary' : ''}" data-compare="1">前年と比べる <kbd class="pc-only">C</kbd></button>` : ''}
         <button type="button" class="btn pc-only" data-print="1">印刷 <kbd>P</kbd></button>
@@ -172,7 +171,6 @@ const ReportScreen = (() => {
       ${R.range === 'all' && R.uncat.n ? `<button type="button" class="btn small rp-uncat" data-uncat="1">⚠ 分類のない口座の明細 ${R.uncat.n}件（入金 ${yen(R.uncat.inAmt)} / 出金 ${yen(R.uncat.outAmt)}）は含みません → 口座の画面で付ける</button>` : ''}
       <span class="print-only muted">　印刷日 ${new Date().toLocaleDateString('ja-JP')}</span></div>`;
     $('#rp-controls').innerHTML = h;
-    document.querySelectorAll('#screen-report .fam-only').forEach((el) => { el.hidden = !fam; });
   }
 
   /** 前年比（%）。前年が 0 やマイナスなら出さない */
@@ -296,7 +294,7 @@ const ReportScreen = (() => {
   }
 
   function render() {
-    if (isFamily() && R.who !== 'all' && !PEOPLE.includes(R.who)) R.who = 'all';
+    if (R.who !== 'all' && !PEOPLE.includes(R.who)) R.who = 'all';
     build();
     if (R.sel < 0) R.sel = firstSelectable();
     renderControls();
@@ -325,7 +323,6 @@ const ReportScreen = (() => {
   }
   function setWho(w) { R.who = w; render(); }
   function cycleWho() {
-    if (!isFamily()) return;
     const list = ['all', ...PEOPLE];
     setWho(list[(list.indexOf(R.who) + 1) % list.length]);
   }
