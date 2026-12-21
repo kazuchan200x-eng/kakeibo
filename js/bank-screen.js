@@ -293,13 +293,25 @@ const BankScreen = (() => {
   }
 
   /** 引き落とし行に、照合待ちの請求を手で結びつける */
+  /** 結びつける画面: 元の明細の札と、選ぶ行の中身 */
+  function linkSrc(kind, text, amount) {
+    return `<div class="bk-link-src"><span class="k">${kind}</span><span class="t">${text}</span><b>${yen(amount)}円</b></div>`;
+  }
+  function linkOpt(no, main, sub, amount, target) {
+    const same = amount === target;
+    return `<b>${no}</b><span class="l-main">${main}<small>${sub}</small></span><span class="l-amt">${yen(amount)}円
+      <i class="tag ${same ? 'ok' : 'warn'}">${same ? '金額が同じ' : `差 ${yen(Math.abs(amount - target))}円`}</i></span>`;
+  }
+
   async function linkBank(t) {
     const acc = BankStore.account(B.accId);
     const waiting = [...BankStore.bills().values()].filter((b) => !b.bankTx && (BankStore.account(b.cardId) || {}).payFrom === acc.id);
     if (!waiting.length) { App.toast('この口座から引き落とされる、照合待ちのカード明細はありません'); return focusTable(); }
-    const key = await App.modal(`<h3>結びつけるカードの請求を選んでください</h3><p class="muted">${md(t.date)} ${esc(t.text)} ${yen(t.amount)}円</p>`,
-      waiting.map((b, i) => ({ label: `<b>${i + 1}</b>${esc((BankStore.account(b.cardId) || {}).name || '')} ${Number(b.payMonth.slice(5))}月払い ${yen(b.total)}円${b.total !== t.amount ? '（金額が違う）' : ''}`, value: b.key, key: i + 1 }))
-        .concat([{ label: 'やめる', value: false }]), { keys: true });
+    waiting.sort((x, y) => Math.abs(x.total - t.amount) - Math.abs(y.total - t.amount)); // 金額が近い順
+    const key = await App.modal(`<h3>結びつけるカードの請求を選ぶ</h3>
+      ${linkSrc('銀行の引き落とし', `${md(t.date)} ${esc(t.text)}`, t.amount)}<p class="bk-link-label">照合待ちのカードの請求（金額が近い順）</p>`,
+      waiting.map((b, i) => ({ label: linkOpt(i + 1, `${esc((BankStore.account(b.cardId) || {}).name || '')}`, `${Number(b.payMonth.slice(5))}月払い`, b.total, t.amount), value: b.key, key: i + 1, cls: 'bk-link-opt' }))
+        .concat([{ label: 'やめる', value: false, cls: 'm-cancel' }]), { keys: true });
     if (key) { BankStore.link(t.id, key); App.toast('結びつけました'); render(); }
     focusTable();
   }
@@ -313,9 +325,10 @@ const BankScreen = (() => {
       && Math.abs(new Date(t.date) - new Date(b.payMonth + '-15')) < 1000 * 60 * 60 * 24 * 50)
       .sort((x, y) => Math.abs(x.amount - b.total) - Math.abs(y.amount - b.total)).slice(0, 9);
     if (!cands.length) { App.toast('引き落とし口座に、近い月の出金がありません（先に銀行の明細を取り込んでください）'); return; }
-    const id = await App.modal(`<h3>引き落としの行を選んでください</h3><p class="muted">${esc(card.name)} ${Number(b.payMonth.slice(5))}月払い ${yen(b.total)}円</p>`,
-      cands.map((t, i) => ({ label: `<b>${i + 1}</b>${md(t.date)} ${esc(t.text)} ${yen(t.amount)}円${t.amount !== b.total ? '（金額が違う）' : ''}`, value: t.id, key: i + 1 }))
-        .concat([{ label: 'やめる', value: false }]), { keys: true });
+    const id = await App.modal(`<h3>引き落としの行を選ぶ</h3>
+      ${linkSrc('カードの請求', `${esc(card.name)} ${Number(b.payMonth.slice(5))}月払い`, b.total)}<p class="bk-link-label">引き落とし口座の出金（金額が近い順）</p>`,
+      cands.map((t, i) => ({ label: linkOpt(i + 1, esc(t.text), md(t.date), t.amount, b.total), value: t.id, key: i + 1, cls: 'bk-link-opt' }))
+        .concat([{ label: 'やめる', value: false, cls: 'm-cancel' }]), { keys: true });
     if (id) { BankStore.link(id, b.key); App.toast('結びつけました'); render(); }
     focusTable();
   }

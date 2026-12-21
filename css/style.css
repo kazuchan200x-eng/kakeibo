@@ -1205,3 +1205,24 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .modal-panel:has(.bk-split) .modal-buttons .btn:last-child,
   .modal-panel:has(.bk-split) .modal-buttons .btn.danger { grid-column: 1 / -1; }
 }
+
+/* ── カードの明細と結びつける: 元の明細の札と、選ぶ行の一覧 ── */
+.bk-link-src { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k b" "t b"; align-items: center; gap: 0 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 7px 12px; box-shadow: inset 4px 0 0 var(--exp); }
+.bk-link-src .k { grid-area: k; font-size: 11px; font-weight: 700; color: var(--muted); }
+.bk-link-src .t { grid-area: t; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-link-src b { grid-area: b; font-size: 18px; color: var(--exp); font-variant-numeric: tabular-nums; }
+.bk-link-label { font-size: 13px; font-weight: 700; color: #3d444b; margin: 12px 0 0 !important; padding-left: 8px; border-left: 3px solid var(--accent); line-height: 1.3; }
+.modal-panel:has(.bk-link-src) .modal-buttons { display: flex !important; flex-direction: column; gap: 6px; }
+.modal-panel:has(.bk-link-src) .modal-buttons .btn.bk-link-opt {
+  display: grid !important; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; text-align: left !important;
+  width: 100%; min-height: 54px; padding: 6px 10px; box-shadow: none; background: var(--surface); color: var(--text); border-color: var(--line-strong); font-weight: 400;
+}
+.bk-link-opt > b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--accent-soft); color: var(--accent) !important; font-size: 14px !important; opacity: 1 !important; margin: 0 !important; }
+.bk-link-opt .l-main { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-link-opt .l-main small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.bk-link-opt .l-amt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bk-link-opt .l-amt .tag { display: block; margin: 2px 0 0 auto; width: max-content; font-size: 10px; }
+.bk-link-opt .tag.ok { background: var(--accent-soft); color: var(--accent); }
+.bk-link-opt .tag.warn { background: var(--warn-soft); color: #8a5a00; }
+.modal-panel:has(.bk-link-src) .modal-buttons .m-cancel { width: 100%; }
