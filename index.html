@@ -120,8 +120,12 @@
       </div>
     </section>
 
-    <!-- ③ 分類設定 -->
+    <!-- 設定 › 分類と内訳 -->
     <section class="screen" id="screen-master" hidden>
+      <nav class="subtabs" aria-label="設定の切替">
+        <button type="button" data-screen="settings">全般</button>
+        <button type="button" data-screen="master" class="on">分類と内訳</button>
+      </nav>
       <div class="ms-head">
         <span class="ms-status" id="ms-status"></span>
         <div class="ms-actions">
@@ -144,6 +148,10 @@
 
     <!-- 設定 -->
     <section class="screen" id="screen-settings" hidden>
+      <nav class="subtabs" aria-label="設定の切替">
+        <button type="button" data-screen="settings" class="on">全般</button>
+        <button type="button" data-screen="master">分類と内訳</button>
+      </nav>
       <div class="placeholder settings">
         <h2>設定</h2>
         <p class="help-link"><a href="guide.html">📖 使い方を見る</a><span class="muted pc-only">（どの画面でも <kbd>F1</kbd> で開けます）</span></p>
@@ -196,7 +204,6 @@
       <button type="button" data-screen="input" class="on"><kbd>F2</kbd><span class="ti">✎</span>入力</button>
       <button type="button" data-screen="report"><kbd>F4</kbd><span class="ti">▦</span>集計</button>
       <button type="button" data-screen="bank"><kbd>F6</kbd><span class="ti">🏦</span>口座</button>
-      <button type="button" data-screen="master"><kbd>F8</kbd><span class="ti">☰</span>分類</button>
       <button type="button" data-screen="settings"><kbd>F9</kbd><span class="ti">⚙</span>設定</button>
     </nav>
   </footer>

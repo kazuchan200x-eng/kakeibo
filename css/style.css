@@ -292,6 +292,14 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
   padding: 18px 22px;
 }
 .placeholder h2 { margin-top: 0; }
+/* 設定の中の切替（全般・分類と内訳） */
+.subtabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 2px solid var(--line); flex: none; }
+.subtabs button {
+  border: 0; background: none; padding: 8px 18px; font-size: 15px; color: var(--muted); font-weight: 600;
+  border-bottom: 3px solid transparent; margin-bottom: -2px;
+}
+.subtabs button:hover { color: var(--text); }
+.subtabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
 .placeholder h3 { margin: 22px 0 8px; font-size: 15px; }
 .mtable { border-collapse: collapse; margin-top: 12px; font-size: 13px; }
 .mtable th { text-align: left; padding: 5px 14px 5px 0; white-space: nowrap; vertical-align: top; }

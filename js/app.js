@@ -817,8 +817,10 @@
     if (S.screen === 'master' && !(await MasterScreen.confirmLeave())) return;
     S.screen = name;
     ['input', 'bank', 'report', 'master', 'settings'].forEach((n) => { $('#screen-' + n).hidden = n !== name; });
-    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.screen === name));
-    $('#screen-name').textContent = { input: '入力', bank: '口座', report: '集計', master: '分類設定', settings: '設定' }[name];
+    // 分類と内訳は設定の中のタブ。下のボタンは「設定」を選んだ形にする
+    const tab = name === 'master' ? 'settings' : name;
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.screen === tab));
+    $('#screen-name').textContent = { input: '入力', bank: '口座', report: '集計', master: '設定 › 分類と内訳', settings: '設定' }[name];
     if (name === 'bank') BankScreen.open();
     if (name === 'input') { refreshEntryLabels(); render(); focusHome(); }
     if (name === 'master') MasterScreen.open();
@@ -863,7 +865,7 @@
       if (e.key === 'F3' || alt === 2) return go(() => setView(S.view === 'me' ? 'family' : 'me'));
       if (e.key === 'F4' || alt === 3) return go(() => showScreen('report'));
       if (e.key === 'F6' || alt === 6) return go(() => showScreen('bank'));
-      if (e.key === 'F8' || alt === 4) return go(() => showScreen('master'));
+      if (e.key === 'F8' || alt === 4) return go(() => showScreen('master')); // 設定の「分類と内訳」
       if (e.key === 'F9' || alt === 5) return go(() => showScreen('settings'));
       if (S.screen === 'master') { MasterScreen.keydown(e); return; }
       if (S.screen === 'report') { ReportScreen.keydown(e); return; }
@@ -879,7 +881,7 @@
     });
 
     document.querySelectorAll('.viewtoggle button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
-    document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => showScreen(b.dataset.screen)));
+    document.querySelectorAll('#tabs button, .subtabs button').forEach((b) => b.addEventListener('click', () => showScreen(b.dataset.screen)));
     $('#m-prev').addEventListener('click', () => moveMonth(-1));
     $('#m-next').addEventListener('click', () => moveMonth(1));
     $('#mlist').addEventListener('click', (e) => {
