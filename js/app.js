@@ -268,6 +268,14 @@
     F.date.value = fmtDate(ymd);
     F.date.className = dowClass(ymd);
   }
+  /** 入力行の日付を n 日動かす。別の月に出たら、一覧もその月にする */
+  function stepEntryDate(n) {
+    if (document.activeElement === F.date && !commitDateField()) return;
+    const d = addDays(S.entry.date, n);
+    setEntryDate(d);
+    if (monthOf(d) !== S.month) { S.month = monthOf(d); S.sel = -1; render(); }
+    if (document.activeElement === F.date) F.date.select();
+  }
   function setEntryCat(id) {
     S.entry.catId = id;
     F.cat.value = label(cat(id));
@@ -861,7 +869,11 @@
       if (S.screen === 'report') { ReportScreen.keydown(e); return; }
       if (S.screen === 'bank') { BankScreen.keydown(e); return; }
       if (S.screen !== 'input') return;
-      if (e.key === 'PageUp' || e.key === 'PageDown') return go(() => moveMonth(e.key === 'PageUp' ? -1 : 1));
+      // PageUp / PageDown: 入力行の日付を1日ずつ。Shift を付けると前・次の月
+      if (e.key === 'PageUp' || e.key === 'PageDown') {
+        const n = e.key === 'PageUp' ? -1 : 1;
+        return go(() => (e.shiftKey ? moveMonth(n) : stepEntryDate(n)));
+      }
 
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
         const t = e.target;

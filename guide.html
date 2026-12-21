@@ -89,7 +89,7 @@
         <h3>パソコン：キーボードだけで付ける</h3>
         <p>入力画面を開くと、一番上の入力行の「日付」にカーソルがあります。</p>
         <ol class="g-steps">
-          <li><b>日付</b>：今日でよければそのまま <kbd>Enter</kbd>。<br>変えるときは <code>17</code>（17日）、<code>1217</code>（12月17日）のように数字を入れます。<kbd>+</kbd> <kbd>-</kbd> で1日ずつ動きます。</li>
+          <li><b>日付</b>：今日でよければそのまま <kbd>Enter</kbd>。<br>変えるときは <code>17</code>（17日）、<code>1217</code>（12月17日）のように数字を入れます。<kbd>PageUp</kbd> <kbd>PageDown</kbd>（日付の欄では <kbd>+</kbd> <kbd>-</kbd> でも）で1日ずつ動きます。</li>
           <li><b>分類</b>：番号のキーを <b>1回</b> 押すだけ（例 <kbd>2</kbd> → 食費）。押すと自動で次の「内訳」へ進みます。<br>番号がわからないときは、一覧が出ているのでそれを見て押してください。</li>
           <li><b>内訳</b>：同じように番号を1回（例 <kbd>1</kbd> → 食材）。自動で「金額」へ進みます。</li>
           <li><b>金額</b>：数字を入れて <kbd>Enter</kbd>。収入か支出かは、分類で自動的に決まります。</li>
@@ -102,7 +102,8 @@
         <ul class="g-tips">
           <li>前の欄に戻る：<kbd>Esc</kbd> か <kbd>Shift</kbd>+<kbd>Tab</kbd>　次の欄：<kbd>Tab</kbd></li>
           <li>入力をやめる（全部消す・直すのをやめる）：<kbd>F8</kbd>。「日付」の欄で <kbd>Esc</kbd> を押しても、やめられます。</li>
-          <li>前の月・次の月：<kbd>PageUp</kbd> / <kbd>PageDown</kbd></li>
+          <li>日付を1日ずつ前・後へ：<kbd>PageUp</kbd> / <kbd>PageDown</kbd>（どの欄にいても使えます）</li>
+          <li>前の月・次の月：<kbd>Shift</kbd>+<kbd>PageUp</kbd> / <kbd>Shift</kbd>+<kbd>PageDown</kbd></li>
           <li>確定したあとは、続けて次の明細を付けられます（日付はそのまま残ります）。</li>
         </ul>
       </div>
@@ -278,13 +279,14 @@
         <tr><th colspan="2" class="sub">入力</th></tr>
         <tr><td><kbd>Enter</kbd> / <kbd>Tab</kbd></td><td>次の欄（備考で Enter → 確定）</td></tr>
         <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>前の欄</td></tr>
-        <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>日付を1日ずつ</td></tr>
+        <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>日付を1日ずつ（日付の欄で）</td></tr>
         <tr><td><kbd>数字</kbd></td><td>分類・内訳を番号で選ぶ</td></tr>
         <tr><td><kbd>-</kbd>（金額の先頭）</td><td>戻り（マイナスの金額）</td></tr>
         <tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>一覧の行を選ぶ / 入力行へ戻る</td></tr>
         <tr><td><kbd>Enter</kbd> / <kbd>Delete</kbd></td><td>選んだ行を直す / 消す</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>元に戻す</td></tr>
-        <tr><td><kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>前の月・次の月</td></tr>
+        <tr><td><kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>日付を1日ずつ前・後へ</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>前の月・次の月</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>前の欄（「日付」の欄では、入力をやめる）</td></tr>
         <tr><td><kbd>F8</kbd></td><td>入力をやめる（全部消す・直すのをやめる）</td></tr>
         <tr><th colspan="2" class="sub">集計</th></tr>
