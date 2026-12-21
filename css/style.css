@@ -751,7 +751,7 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
   #screen-report .rp-wrap { flex: none; max-height: none; }
   .rp-table { font-size: 13px; }
   .rp-table .rp-name { min-width: 128px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
-  .rp-table td.num, .rp-table th.num { min-width: 68px; }
+  .rp-table td.num, .rp-table th.num { min-width: 78px; }
 }
 
 /* 戻り（マイナスの支出：立て替えの回収など） */
@@ -956,3 +956,29 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .bk-set label { white-space: nowrap; }
+
+/* ── 集計（スマホ）: 操作を1枚の札にまとめ、ボタンを行ごとにそろえる ── */
+@media (max-width: 767px) {
+  #screen-report .rp-line {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 0 10px 10px; gap: 8px; overflow: hidden;
+  }
+  #screen-report .rp-period {
+    margin: 0 -10px 2px; padding: 6px 10px; width: calc(100% + 20px);
+    background: var(--head-bg); color: #fff;
+  }
+  #screen-report .rp-period h2 { color: #fff; }
+  #screen-report .rp-period .nav { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .35); color: #fff; }
+  #screen-report .rp-period .nav:disabled { opacity: .35; }
+  .rp-seg[data-group="range"], .rp-seg[data-group="who"] { flex: 1 1 100%; }
+  .rp-seg[data-group="unit"] { flex: 3 1 0; }
+  .rp-seg[data-group="axis"] { flex: 2 1 0; }
+  .rp-seg button { white-space: nowrap; font-weight: 600; min-height: 38px; }
+  .rp-right { margin: 0; width: 100%; flex-wrap: nowrap; }
+  .rp-right .btn { flex: 1; justify-content: center; white-space: nowrap; font-size: 13px; min-height: 38px; padding: 5px 6px; }
+  .rp-right .rp-csv { width: auto; }
+  .rp-caption {
+    margin: 8px 0; padding: 6px 10px; font-size: 12px; line-height: 1.5;
+    background: #e9edf0; border-radius: 6px; color: #3d444b;
+  }
+}
