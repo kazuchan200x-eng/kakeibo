@@ -550,15 +550,15 @@ const BankScreen = (() => {
       .map(([k, l]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
     const ro = family() ? 'disabled' : '';
     const row = (a) => `<tr data-id="${esc(a.id)}" class="${a.hidden ? 'is-hidden' : ''}">
-      <td><input class="bk-in" data-f="name" value="${esc(a.name)}" maxlength="20" ${ro}></td>
-      <td><select class="bk-in" data-f="format" ${ro}>${fmtOpts(a.kind, a.format)}</select></td>
-      <td><input class="bk-in" data-f="matchHint" value="${esc(a.matchHint || '')}" placeholder="ファイル名などに含む文字" ${ro}></td>
+      <td data-label="名前"><input class="bk-in" data-f="name" value="${esc(a.name)}" maxlength="20" ${ro}></td>
+      <td data-label="取り込みの形式"><select class="bk-in" data-f="format" ${ro}>${fmtOpts(a.kind, a.format)}</select></td>
+      <td data-label="見分ける印"><input class="bk-in" data-f="matchHint" value="${esc(a.matchHint || '')}" placeholder="ファイル名などに含む文字" ${ro}></td>
       ${a.kind === 'card'
-    ? `<td><select class="bk-in" data-f="payFrom" ${ro}><option value="">（なし）</option>${banks.map((b) => `<option value="${esc(b.id)}" ${b.id === a.payFrom ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></td>
-         <td><input class="bk-in" data-f="bankKeyword" value="${esc(a.bankKeyword || '')}" placeholder="例: ミツイスミトモカ" ${ro}></td>
-         <td><input class="bk-in small" data-f="startMonth" value="${esc((a.startMonth || '').replace('-', '/'))}" placeholder="（なし）" ${ro}></td>`
-    : `<td colspan="3"><input class="bk-in num" data-f="openingBalance" value="${a.openingBalance == null ? '' : a.openingBalance}" placeholder="取り込むと自動で入ります" inputmode="numeric" ${ro}>${a.openingDate ? `<small class="muted">（${esc(a.openingDate)} の前）</small>` : ''}</td>`}
-      <td><label><input type="checkbox" data-f="hidden" ${a.hidden ? 'checked' : ''} ${ro}> 使わない</label></td></tr>`;
+    ? `<td data-label="引き落とし口座"><select class="bk-in" data-f="payFrom" ${ro}><option value="">（なし）</option>${banks.map((b) => `<option value="${esc(b.id)}" ${b.id === a.payFrom ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></td>
+         <td data-label="銀行の摘要に出る文字"><input class="bk-in" data-f="bankKeyword" value="${esc(a.bankKeyword || '')}" placeholder="例: ミツイスミトモカ" ${ro}></td>
+         <td data-label="取り込み開始"><input class="bk-in small" data-f="startMonth" value="${esc((a.startMonth || '').replace('-', '/'))}" placeholder="（なし）" ${ro}></td>`
+    : `<td colspan="3" data-label="始めの残高"><input class="bk-in num" data-f="openingBalance" value="${a.openingBalance == null ? '' : a.openingBalance}" placeholder="取り込むと自動で入ります" inputmode="numeric" ${ro}>${a.openingDate ? `<small class="muted">（${esc(a.openingDate)} の前）</small>` : ''}</td>`}
+      <td class="bk-set-hide"><label><input type="checkbox" data-f="hidden" ${a.hidden ? 'checked' : ''} ${ro}> 使わない</label></td></tr>`;
     const imps = BankStore.imports().filter((x) => x.owner === me()).slice(0, 30);
     const learned = BankStore.conf.rules.filter((r) => r.learned && r.owner === me());
     const ruleLabel = (r) => { const f = itemOf(r.itemId); return f ? `${f.c.no} ${f.c.name} / ${f.i.name}` : '?'; };
@@ -580,12 +580,12 @@ const BankScreen = (() => {
         「取り込み開始」: この月の支払い分から取り込みます（例: 2027/01）。それより前の明細ファイルは取り込みません。</p>`, 'k-expense')}
       ${card('取り込んだ回', imps.length, imps.length ? table(`<tr><th>取り込んだ日時</th><th>口座・カード</th><th>期間</th><th class="num">件数</th><th></th></tr>${imps.map((x) => {
     const a = BankStore.account(x.account.slice(x.account.indexOf(':') + 1));
-    return `<tr><td>${new Date(x.at).toLocaleString('ja-JP')}</td><td>${esc(a ? a.name : '?')}</td><td>${esc(x.from)}〜${esc(x.to)}</td><td class="num">${x.count}</td>
+    return `<tr><td data-label="取り込んだ日時">${new Date(x.at).toLocaleString('ja-JP')}</td><td data-label="口座・カード">${esc(a ? a.name : '?')}</td><td data-label="期間">${esc(x.from)}〜${esc(x.to)}</td><td class="num" data-label="件数">${x.count}</td>
           <td>${family() ? '' : `<button type="button" class="btn small danger" data-undo="${esc(x.importId)}">この回を消す</button>`}</td></tr>`;
   }).join('')}`) : '<p class="muted">まだありません。</p>')}
       ${card('覚えた分類（自動分類のルール）', learned.length, learned.length ? table(`<tr><th>口座・カード</th><th>摘要・店名</th><th>入出金</th><th>分類</th><th></th></tr>${learned.map((r) => {
     const a = BankStore.account(r.account);
-    return `<tr><td>${esc(a ? a.name : '')}</td><td>${esc(r.text)}</td><td>${r.dir === 'in' ? '<span class="income">入金</span>' : '<span class="bk-out">出金</span>'}</td><td>${esc(ruleLabel(r))}</td>
+    return `<tr><td data-label="口座・カード">${esc(a ? a.name : '')}</td><td data-label="摘要・店名">${esc(r.text)}</td><td data-label="入出金">${r.dir === 'in' ? '<span class="income">入金</span>' : '<span class="bk-out">出金</span>'}</td><td data-label="分類">${esc(ruleLabel(r))}</td>
           <td>${family() ? '' : `<button type="button" class="btn small" data-rule="${esc(r.id)}">忘れる</button>`}</td></tr>`;
   }).join('')}`) : '<p class="muted">まだありません。口座の画面で分類を付けると、ここに覚えます。</p>')}
     </div>`;
