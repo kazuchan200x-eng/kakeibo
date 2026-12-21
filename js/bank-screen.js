@@ -286,8 +286,19 @@ const BankScreen = (() => {
   }
 
   async function editMemo(t) {
-    const v = await App.modal(`<h3>備考</h3><p class="muted">${esc(t.text)}</p><input id="bk-memo-in" class="bk-in" maxlength="60" value="${esc(t.memo || '')}">`,
+    // 同じ摘要・店名に前に書いた備考を候補にする（新しい順に6つまで）
+    const sug = [...new Set(BankStore.ofAccount(BankStore.accOf(t).id)
+      .filter((x) => x.id !== t.id && x.memo && BankImport.norm(x.text) === BankImport.norm(t.text))
+      .sort((a, b) => (a.date < b.date ? 1 : -1)).map((x) => x.memo))].slice(0, 6);
+    const pr = App.modal(`<h3>備考を書く</h3>
+      ${linkSrc(t.dir === 'in' ? '入金' : '出金', `${md(t.date)} ${esc(t.text)}`, t.amount).replace('bk-link-src', `bk-link-src ${t.dir === 'in' ? 'is-in' : ''}`)}
+      <p class="bk-link-label">備考</p>
+      <input id="bk-memo-in" class="bk-in bk-memo-in" maxlength="60" placeholder="例: 〇〇の分" value="${esc(t.memo || '')}">
+      ${sug.length ? `<p class="bk-memo-hint">前に書いた備考（押すと入ります）</p><div class="sh-memo-sug">${sug.map((m) => `<button type="button" class="memo-chip" data-memo="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}`,
       [{ label: '保存', value: true }, { label: 'やめる', value: false }]);
+    const inp = document.getElementById('bk-memo-in');
+    document.querySelectorAll('#modal-body [data-memo]').forEach((c) => c.addEventListener('click', () => { inp.value = c.dataset.memo; inp.focus(); }));
+    const v = await pr;
     if (v) { BankStore.update(t.id, { memo: document.getElementById('bk-memo-in').value.trim() }); render(); }
     focusTable();
   }
