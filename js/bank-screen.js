@@ -522,14 +522,14 @@ const BankScreen = (() => {
       const g = BankStore.account(it.accId);
       const early = p.kind === 'card' && g && g.startMonth && it.payMonth && it.payMonth < g.startMonth
         ? `<br><small class="neg">取り込みません（${esc(g.name)}は ${esc(g.startMonth.replace('-', '/'))} 払いから）</small>` : '';
-      return `<tr><td>${esc(it.name)}<br><small class="muted">${esc(p.label)}${p.cardName ? '「' + esc(p.cardName) + '」' : ''}</small></td>
-        <td><select class="bk-in" data-acc="${i}"><option value="">（選んでください）</option>${opts}</select></td>
-        <td style="white-space:nowrap">${p.kind === 'card' ? `<input class="bk-in small" data-pay="${i}" value="${esc((it.payMonth || '').replace('-', '/'))}" placeholder="2026/11">月払い` : ''}</td>
-        <td class="num">${cnt}${early}</td></tr>`;
+      return `<tr><td class="f">${esc(it.name)}<br><small class="muted">${esc(p.label)}${p.cardName ? '「' + esc(p.cardName) + '」' : ''}</small></td>
+        <td data-label="口座・カード"><select class="bk-in" data-acc="${i}"><option value="">（選んでください）</option>${opts}</select></td>
+        <td style="white-space:nowrap" data-label="支払いの月" class="${p.kind === 'card' ? '' : 'none'}">${p.kind === 'card' ? `<input class="bk-in small" data-pay="${i}" value="${esc((it.payMonth || '').replace('-', '/'))}" placeholder="2026/11">月払い` : ''}</td>
+        <td class="num" data-label="中身">${cnt}${early}</td></tr>`;
     }).join('');
     const pr = App.modal(`<h3>取り込む明細の確認</h3>
       <p class="muted">口座・カードが違っていたら選び直してください。同じ明細がもう入っていれば、とばします。</p>
-      <div class="bk-imp-wrap"><table class="bk-imp"><tr><th>ファイル</th><th>口座・カード</th><th>支払いの月</th><th class="num">中身</th></tr>${rowsHtml}</table></div>`,
+      <div class="bk-imp-wrap"><table class="bk-imp bk-imp-confirm"><tr><th>ファイル</th><th>口座・カード</th><th>支払いの月</th><th class="num">中身</th></tr>${rowsHtml}</table></div>`,
     [{ label: '取り込む', value: true }, { label: 'やめる', value: false }]);
     // 1つ選んだら、ファイル名の頭が同じで、まだ選んでいないファイルにも同じ口座を入れる
     document.querySelectorAll('#modal-body [data-acc]').forEach((el) => el.addEventListener('change', () => {
@@ -593,7 +593,7 @@ const BankScreen = (() => {
     if (auto) msg.push(`${auto}件に自動で分類を付けました`);
     if (matched) msg.push(`カードの請求 ${matched}件 を銀行の引き落としと結びつけました`);
     const errs = items.filter((x) => x.error).map((x) => `${x.name}（${x.error}）`).concat(notDone);
-    await App.modal(`<h3>取り込みました</h3><ul>${msg.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>${errs.length ? `<p class="neg">取り込めなかったファイル:</p><ul>${errs.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}`,
+    await App.modal(`<h3>取り込みました</h3><ul class="bk-done">${msg.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>${errs.length ? `<p class="neg">取り込めなかったファイル:</p><ul class="bk-done ng">${errs.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}`,
       [{ label: 'OK', value: true }]);
     focusTable();
   }
@@ -672,7 +672,7 @@ const BankScreen = (() => {
 
   async function addAccount(kind) {
     saveSettings();
-    const v = await App.modal(`<h3>${kind === 'bank' ? '銀行口座' : 'クレジットカード'}を足す</h3><div class="form-grid bk-form"><label>名前</label><input id="na-name" class="bk-in" maxlength="20"></div>`,
+    const v = await App.modal(`<h3>${kind === 'bank' ? '銀行口座' : 'クレジットカード'}を足す</h3><div class="form-grid bk-form bk-manual"><label>名前</label><input id="na-name" class="bk-in" maxlength="20" placeholder="${kind === 'bank' ? '例: 〇〇銀行' : '例: 〇〇カード'}"></div>`,
       [{ label: '足す', value: true }, { label: 'やめる', value: false }]);
     const name = (document.getElementById('na-name') || {}).value;
     if (!v || !name || !name.trim()) return;

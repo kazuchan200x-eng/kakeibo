@@ -602,7 +602,7 @@
     const c = cat(t.categoryId), i = item(t.itemId);
     modal(`<p>この明細を削除しますか？</p>
       <div class="confirm-row">${fmtDate(t.date)}　${esc(label(c))} › ${esc(label(i))}　<b>${amt(t.amount)}円</b>${t.memo ? `<br><small>${esc(t.memo)}</small>` : ''}</div>`,
-    [{ label: 'はい（Enter）', value: true, cls: 'danger' }, { label: 'いいえ（Esc）', value: false }]).then((ok) => {
+    [{ label: isNarrow() ? '削除する' : 'はい（Enter）', value: true, cls: 'danger' }, { label: isNarrow() ? 'やめる' : 'いいえ（Esc）', value: false }]).then((ok) => {
       if (ok) doDelete(t.id);
       if (after) after();
     });
@@ -1013,7 +1013,7 @@
   // ───────── はじめに ─────────
   function askRecorder() {
     return modal(`<h3>この端末で入力する人を選んでください</h3><p class="muted">あとから「設定」で変えられます。</p>`,
-      PEOPLE.map((p, i) => ({ label: `<b>${i + 1}</b> ${esc(p)}`, value: p, key: i + 1 })), { keys: true, noCancel: true });
+      PEOPLE.map((p, i) => ({ label: `<b>${i + 1}</b> ${esc(p)}`, value: p, key: i + 1, cls: `who-pick p${i}` })), { keys: true, noCancel: true });
   }
 
   /** 財布の「口座引出し」を対象外にする（追加仕様書 4.2。分類設定は家族共通なので、一度だけ） */

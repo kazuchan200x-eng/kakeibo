@@ -222,13 +222,14 @@ const ReportScreen = (() => {
 
   async function editMemo(ym) {
     if (!ym) {
-      const v = await App.modal('<h3>どの月の備考を書きますか？</h3>', R.ps.map((p, j) => ({ label: `${j + 1}月${BankStore.memo(p.key) ? '（あり）' : ''}`, value: p.key })).concat([{ label: 'やめる', value: false }]));
+      const v = await App.modal('<h3>どの月の備考を書きますか？</h3>', R.ps.map((p, j) => ({ label: `<b>${j + 1}月</b>${BankStore.memo(p.key) ? '<small>あり</small>' : ''}`, value: p.key, cls: `m-month${BankStore.memo(p.key) ? ' has' : ''}` }))
+        .concat([{ label: 'やめる', value: false, cls: 'm-cancel' }]), { keys: true });
       if (!v) return focus();
       ym = v;
     }
     const cur = BankStore.memo(ym);
     const ok = await App.modal(`<h3>${Number(ym.slice(0, 4))}年${Number(ym.slice(5))}月の備考</h3><p class="muted">家族で共通です（例: 自動車税、ノートPC）。空にすると消えます。</p>
-      <input id="rp-memo-in" class="bk-in" maxlength="40" value="${App.esc(cur)}">`, [{ label: '保存', value: true }, { label: 'やめる', value: false }]);
+      <input id="rp-memo-in" class="bk-in bk-memo-in" maxlength="40" placeholder="例: 自動車税" value="${App.esc(cur)}">`, [{ label: '保存', value: true }, { label: 'やめる', value: false }]);
     if (ok) { BankStore.setMemo(ym, document.getElementById('rp-memo-in').value.trim()); renderTable(); }
     focus();
   }
@@ -254,14 +255,14 @@ const ReportScreen = (() => {
       const f = findItem(t.itemId);
       const amt = t.amount;
       const text = t.bank ? [t.text, t.memo].filter(Boolean).join(' / ') : t.memo || '';
-      return `<tr><td>${Number(t.date.slice(5, 7))}/${Number(t.date.slice(8))}${t.useDate && t.useDate !== t.date ? `<br><small class="muted">利用 ${Number(t.useDate.slice(5, 7))}/${Number(t.useDate.slice(8))}</small>` : ''}</td>
-        ${fam ? `<td>${App.esc(t.recorder)}</td>` : ''}<td>${App.esc(t.bank ? t.where : '財布')}</td>
-        <td>${App.esc(f.c.name)}<br><small class="muted">${App.esc(f.i.name)}</small></td><td>${App.esc(text)}</td><td class="num ${amt < 0 ? 'neg' : ''}">${yen(amt)}</td></tr>`;
+      return `<tr class="k-${f.c.kind}"><td class="d">${Number(t.date.slice(5, 7))}/${Number(t.date.slice(8))}${t.useDate && t.useDate !== t.date ? `<br><small class="muted">利用 ${Number(t.useDate.slice(5, 7))}/${Number(t.useDate.slice(8))}</small>` : ''}</td>
+        ${fam ? `<td class="who"><i class="who-badge p${PEOPLE.indexOf(t.recorder)}">${App.esc(t.recorder)}</i></td>` : ''}<td class="w">${App.esc(t.bank ? t.where : '財布')}</td>
+        <td class="c">${App.esc(f.c.name)}<br><small class="muted">${App.esc(f.i.name)}</small></td><td class="t">${App.esc(text)}</td><td class="num ${amt < 0 ? 'neg' : ''}">${yen(amt)}</td></tr>`;
     }).join('');
     const sum = list.reduce((s, t) => s + t.amount, 0);
     const when = R.unit === 'month' ? `${Number(p.key.slice(0, 4))}年${p.label}` : R.unit === 'day' ? `${Number(R.month.slice(5))}月${p.label}日` : p.label;
-    App.modal(`<h3>${App.esc(r.label)}　${when}</h3><p class="muted">${list.length}件　合計 <b>${yen(sum)}</b>円${list.length > 300 ? '（初めの300件だけ出しています）' : ''}</p>
-      <div class="bk-imp-wrap"><table class="bk-imp"><tr><th>日付</th>${fam ? '<th>人</th>' : ''}<th>財布・口座</th><th>分類</th><th>摘要・備考</th><th class="num">金額</th></tr>${lines}</table></div>`,
+    App.modal(`<h3>${App.esc(r.label)}　${when}</h3><div class="rp-det-sum"><span>${list.length}件</span><span>合計 <b>${yen(sum)}</b>円</span></div>${list.length > 300 ? '<p class="muted">初めの300件だけ出しています</p>' : ''}
+      <div class="bk-imp-wrap"><table class="bk-imp rp-detail"><tr><th>日付</th>${fam ? '<th>人</th>' : ''}<th>財布・口座</th><th>分類</th><th>摘要・備考</th><th class="num">金額</th></tr>${lines}</table></div>`,
     [{ label: '閉じる', value: true }]).then(focus);
   }
 
