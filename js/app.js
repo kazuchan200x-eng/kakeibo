@@ -865,7 +865,6 @@
       if (e.key === 'F3' || alt === 2) return go(() => setView(S.view === 'me' ? 'family' : 'me'));
       if (e.key === 'F4' || alt === 3) return go(() => showScreen('report'));
       if (e.key === 'F6' || alt === 6) return go(() => showScreen('bank'));
-      if (e.key === 'F8' || alt === 4) return go(() => showScreen('master')); // 設定の「分類と内訳」
       if (e.key === 'F9' || alt === 5) return go(() => showScreen('settings'));
       if (S.screen === 'master') { MasterScreen.keydown(e); return; }
       if (S.screen === 'report') { ReportScreen.keydown(e); return; }
