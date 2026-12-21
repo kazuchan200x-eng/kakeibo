@@ -1168,3 +1168,13 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .bk-manual .bk-dir button { min-height: 42px; }
   .bk-manual-note { font-size: 12px; background: #e9edf0; border-radius: 6px; padding: 6px 10px; color: #3d444b !important; }
 }
+
+/* カードの手入力: 支払いの月は ◀ ▶ で動かす */
+.bk-pay { display: flex; align-items: center; gap: 8px; }
+.bk-pay b { flex: 1; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.bk-pay .nav { flex: none; }
+.bk-use { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--exp); background: var(--exp-soft); border-radius: 8px; padding: 0 6px; vertical-align: 1px; }
+@media (max-width: 767px) {
+  .bk-pay { background: #d6eee9; border-radius: var(--radius); padding: 4px; }
+  .bk-pay .nav { width: 38px; height: 34px; background: var(--surface); }
+}
