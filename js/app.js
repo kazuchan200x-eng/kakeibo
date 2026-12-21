@@ -428,7 +428,7 @@
     setAmountText(F.amount, t.amount);
     F.memo.value = t.memo;
     $('#entry').classList.add('editing');
-    F.state.textContent = '修正中（Esc で取消）';
+    F.state.textContent = '修正中（F8 で取消）';
     render();
     autoFocusDate();
   }
@@ -494,7 +494,15 @@
         enterListMode();
         return;
       }
-      if (e.key === 'Escape') { e.preventDefault(); cancelEntry(); return; }
+      // Esc: 1つ前の欄へ戻る。いちばん前の「日付」で押すと、入力全体の取り消し（F8 と同じ）
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        const order = [F.date, F.cat, F.item, F.amount, F.memo];
+        const i = order.indexOf(e.target);
+        if (i <= 0) cancelEntry(); else order[i - 1].focus();
+        return;
+      }
+      if (e.key === 'F8') { e.preventDefault(); cancelEntry(); return; }
 
       if (id === 'f-date') {
         if (e.key === '+' || e.key === '-') {
