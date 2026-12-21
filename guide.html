@@ -93,7 +93,7 @@
           <li><b>分類</b>：番号のキーを <b>1回</b> 押すだけ（例 <kbd>2</kbd> → 食費）。押すと自動で次の「内訳」へ進みます。<br>番号がわからないときは、一覧が出ているのでそれを見て押してください。</li>
           <li><b>内訳</b>：同じように番号を1回（例 <kbd>1</kbd> → 食材）。自動で「金額」へ進みます。</li>
           <li><b>金額</b>：数字を入れて <kbd>Enter</kbd>。収入か支出かは、分類で自動的に決まります。</li>
-          <li><b>備考</b>：メモがあれば入れて（なくても可）<kbd>Enter</kbd>。これで<b>確定</b>です。<br>同じ分類・内訳で前に自分が使った備考が、よく使った順に一覧で出ます。<kbd>↓</kbd> <kbd>↑</kbd> で選んで <kbd>Enter</kbd> か、押すと入ります。文字を打つと、その文字を含むものに絞られます。</li>
+          <li><b>備考</b>：メモがあれば入れて（なくても可）<kbd>Enter</kbd>。これで<b>確定</b>です。<br>同じ分類・内訳で前に自分が使った備考が、よく使った順に一覧で出ます。<kbd>↓</kbd> <kbd>↑</kbd> で選んで <kbd>Enter</kbd> か、押すと入ります。文字を打つと、その文字を含むものに絞られます。<br>備考の頭に付けた日付（<code>11/1 スーパー</code> の「11/1」など）は外して出し、同じものは1つにまとめます。</li>
         </ol>
         <div class="g-example">
           <div class="ex-title">例：今日スーパーで 1,280円</div>
@@ -114,7 +114,7 @@
           <li>右下の <span class="chip round">＋</span> を押します。</li>
           <li><b>分類</b>を押します（例：2 食費）。</li>
           <li><b>内訳</b>を押します（例：1 食材）。</li>
-          <li>数字のボタンで<b>金額</b>を入れます。備考は必要なときだけ。前に使った備考が備考欄の下に並ぶので、押せばそのまま入ります。</li>
+          <li>数字のボタンで<b>金額</b>を入れます。備考は必要なときだけ。前に使った備考が備考欄の下に並ぶので、押せばそのまま入ります（頭の日付は外して出ます）。</li>
           <li><b>「保存」</b>を押して完了。</li>
         </ol>
         <ul class="g-tips">
@@ -179,7 +179,7 @@
       <table class="g-table">
         <tr><th>期間の単位</th><td>月別・年別・日別<span class="pc">（<kbd>M</kbd> <kbd>Y</kbd> <kbd>D</kbd>）</span></td></tr>
         <tr><th>切り口</th><td>分類別・内訳別<span class="pc">（<kbd>B</kbd> <kbd>U</kbd>）</span></td></tr>
-        <tr><th>前・次の期間</th><td><span class="pc"><kbd>PageUp</kbd> / <kbd>PageDown</kbd></span><span class="touch">上の ◀ ▶</span></td></tr>
+        <tr><th>前・次の期間</th><td><span class="pc"><kbd>PageUp</kbd> / <kbd>PageDown</kbd>（<kbd>Shift</kbd> を付けても同じ）</span><span class="touch">上の ◀ ▶</span></td></tr>
         <tr><th>内訳を開く</th><td><span class="pc">分類の行で <kbd>→</kbd> か <kbd>Enter</kbd>、閉じるのは <kbd>←</kbd></span><span class="touch">分類の行を押す</span></td></tr>
         <tr><th>だれの分か</th><td>全員 / 和 / 智 を選べます。初めは「全員」です<span class="pc">（<kbd>K</kbd>）</span></td></tr>
         <tr><th>財布＋口座 / 財布だけ</th><td>銀行口座・カードの明細も合わせるかどうか<span class="pc">（<kbd>G</kbd>）</span>。初めは「財布＋口座」です。</td></tr>
@@ -201,7 +201,7 @@
         <tr class="touch"><th>取り込む</th><td>取り込みはパソコンでします。取り込んだ明細は、同期で iPhone・iPad にも届きます。</td></tr>
         <tr><th>分類を付ける</th><td><span class="pc">行を選んで数字キーを2回（分類 → 内訳）。</span><span class="touch">行を押して「分類を付ける」。</span>付けた分類は覚えて、次からは自動で付きます（<span class="tag">自動</span> の印）。同じ摘要の明細がほかにあれば、まとめて付けられます。</td></tr>
         <tr><th>行のメニュー</th><td><span class="pc">行で <kbd>Enter</kbd></span><span class="touch">行を押す</span>と、「分類を付ける・備考を書く・いくつかの分類に分ける・カードの明細と結びつける」が縦に並んで出ます。</td></tr>
-        <tr><th>備考を書く</th><td>上にどの明細の備考かが出ます。同じ摘要・店名に前に書いた備考が下に並ぶので、押せばそのまま入ります。</td></tr>
+        <tr><th>備考を書く</th><td>上にどの明細の備考かが出ます。同じ摘要・店名に前に書いた備考が下に並ぶので、押せばそのまま入ります（頭の日付は外して出ます）。カードの明細も同じです。</td></tr>
         <tr><th>カードの明細</th><td>カードの明細を取り込むと、銀行の引き落としの行（同じ月・同じ金額）と自動で結びつき、引き落としの行の下にカードの明細が並びます。集計では、引き落としの日の月にカードの明細ごとに数えます。<br>結びつかないときは、行で「カードの明細と結びつける」。候補が金額の近い順に並び、<span class="tag ok">金額が同じ</span> か <span class="tag warn">差 〇円</span> の札が付きます。</td></tr>
         <tr><th>分ける</th><td>1行をいくつかの分類に分けられます（例: 電気・ガスがまとめて引き落とされたとき）。行のメニューで「いくつかの分類に分ける」→「＋ 分類を足す」で行を足し、金額を入れます。<br>上の <b>元の金額・分けた合計・残り</b> は打つとその場で計算され、残りが 0 になる（緑）と保存できます。</td></tr>
         <tr><th>手で入れる</th><td>CSV も PDF もない明細や、ファイルにない分は「手入力」<span class="pc">（<kbd>Ins</kbd>）</span>で入れます。銀行は <b>出金 / 入金</b> のボタンで選びます（出金は橙、入金は青）。カードは <b>支払いの月</b> を ◀ ▶ で選び、利用日と金額を入れます。</td></tr>
@@ -278,7 +278,7 @@
         <tr><td><kbd>F9</kbd></td><td>設定</td></tr>
         <tr><th colspan="2" class="sub">入力</th></tr>
         <tr><td><kbd>Enter</kbd> / <kbd>Tab</kbd></td><td>次の欄（備考で Enter → 確定）</td></tr>
-        <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>前の欄</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>前の欄（<kbd>Esc</kbd> でも）</td></tr>
         <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>日付を1日ずつ（日付の欄で）</td></tr>
         <tr><td><kbd>数字</kbd></td><td>分類・内訳を番号で選ぶ</td></tr>
         <tr><td><kbd>-</kbd>（金額の先頭）</td><td>戻り（マイナスの金額）</td></tr>
@@ -292,6 +292,7 @@
         <tr><th colspan="2" class="sub">集計</th></tr>
         <tr><td><kbd>M</kbd> <kbd>Y</kbd> <kbd>D</kbd></td><td>月別・年別・日別</td></tr>
         <tr><td><kbd>B</kbd> <kbd>U</kbd></td><td>分類別・内訳別</td></tr>
+        <tr><td><kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>前・次の期間（<kbd>Shift</kbd> を付けても同じ）</td></tr>
         <tr><td><kbd>→</kbd> <kbd>←</kbd></td><td>内訳を開く・閉じる</td></tr>
         <tr><td><kbd>K</kbd></td><td>全員 / 和 / 智 の切替</td></tr>
         <tr><td><kbd>G</kbd></td><td>財布＋口座 / 財布だけ</td></tr>
@@ -302,7 +303,7 @@
         <tr><th colspan="2" class="sub">口座・カード</th></tr>
         <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>行を選ぶ</td></tr>
         <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>口座・カードを切り替える</td></tr>
-        <tr><td><kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>前の月・次の月</td></tr>
+        <tr><td><kbd>PageUp</kbd> <kbd>PageDown</kbd></td><td>前の月・次の月（<kbd>Shift</kbd> を付けても同じ）</td></tr>
         <tr><td><kbd>数字</kbd></td><td>分類・内訳を付ける</td></tr>
         <tr><td><kbd>Enter</kbd></td><td>そのほかの操作（分ける・結びつける・備考）</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>取り込み</td></tr>
