@@ -1088,3 +1088,36 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .m-group .m-card.excluded { box-shadow: inset 4px 0 0 #c4c9ce; }
   .m-cat b { font-weight: 700; }
 }
+
+/* 記入者の札: 人ごとに色を変える（和 = 緑、智 = 紫） */
+.who-badge { font-style: normal; }
+.who-badge.p1 { background: #efeafb; color: #6d4fc2; }
+
+/* ── 家族全体（スマホ）: 人ごとの残高を3つ並べ、見るだけの帯を出す ── */
+@media (max-width: 767px) {
+  .balances:has(.bal-item + .bal-item) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .balances:has(.bal-item + .bal-item) .bal-item {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 5px 8px; border-radius: var(--radius); background: var(--surface);
+  }
+  .balances:has(.bal-item + .bal-item) .bal-item span { font-size: 11px; font-weight: 600; }
+  .balances:has(.bal-item + .bal-item) .bal-item b { font-size: 15px; align-self: flex-end; }
+  .balances:has(.bal-item + .bal-item) .bal-item.main { background: var(--accent); border-color: var(--accent); }
+  .balances:has(.bal-item + .bal-item) .bal-item.main span { color: #dff2ee; }
+  .balances:has(.bal-item + .bal-item) .bal-item.main b { color: #fff; }
+  .balances:has(.bal-item + .bal-item) .bal-item.main b.neg { color: #ffd6d6 !important; }
+  .bal-item .who-badge { margin-right: 2px; }
+  .m-famnote {
+    margin: 0 0 10px; padding: 7px 12px; font-size: 12px; font-weight: 600; color: #4a3a8a;
+    background: #efeafb; border-radius: var(--radius); box-shadow: inset 4px 0 0 #6d4fc2;
+  }
+}
+@media (max-width: 767px) {
+  /* 口座（家族全体）: 口座の並びに持ち主の札、見るだけの帯は紫 */
+  body.family .bk-owner {
+    display: flex; align-items: center; flex: none; align-self: center; margin: 0 2px 0 6px;
+    font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 10px; background: var(--accent-soft); color: var(--accent);
+  }
+  body.family .bk-owner.p1 { background: #efeafb; color: #6d4fc2; }
+  body.family .bk-owner:first-child { margin-left: 2px; }
+  .bk-note.bk-fam { color: #4a3a8a; background: #efeafb; box-shadow: inset 4px 0 0 #6d4fc2; border-radius: var(--radius); padding: 7px 12px; font-weight: 600; font-size: 12px; }
+}

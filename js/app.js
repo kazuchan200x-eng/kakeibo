@@ -151,7 +151,7 @@
       const parts = PEOPLE.map((p) => {
         const b = balanceOf(all.filter((t) => t.recorder === p));
         total += b;
-        return `<div class="bal-item"><span>${esc(p)}</span><b class="${b < 0 ? 'neg' : ''}">${yen(b)}円</b></div>`;
+        return `<div class="bal-item"><span><i class="who-badge p${PEOPLE.indexOf(p)}">${esc(p)}</i>の財布</span><b class="${b < 0 ? 'neg' : ''}">${yen(b)}円</b></div>`;
       });
       box.innerHTML = parts.join('') + `<div class="bal-item main"><span>合計</span><b class="${total < 0 ? 'neg' : ''}">${yen(total)}円</b></div>`;
     }
@@ -226,6 +226,7 @@
       <div class="out"><span>支出</span><b>${amt(data.expense)}</b></div>
       <div class="end"><span>月末の残高</span><b class="${data.closing < 0 ? 'neg' : ''}">${yen(data.closing)}</b></div>
     </div>`];
+    if (fam) out.push('<div class="m-famnote">👪 家族全体の表示です。見るだけで、直すことはできません。</div>');
     if (!groups.size) out.push(`<div class="empty">この月の明細はまだありません。${fam ? '' : '右下の ＋ から入力できます。'}</div>`);
     for (const [date, list] of groups) {
       // その日の合計（対象外は数えない）
@@ -242,7 +243,7 @@
         const isIncome = c && c.kind === 'income';
         out.push(`<button type="button" class="m-card ${isIncome ? 'k-income' : 'k-expense'} ${r.ex ? 'excluded' : ''}" data-id="${t.id}">
           <div class="m-left">
-            <div class="m-cat">${fam ? `<span class="who-badge">${esc(t.recorder)}</span>` : ''}<b>${esc(label(c))}</b> <span class="sep">›</span> ${esc(label(i))}</div>
+            <div class="m-cat">${fam ? `<span class="who-badge p${PEOPLE.indexOf(t.recorder)}">${esc(t.recorder)}</span>` : ''}<b>${esc(label(c))}</b> <span class="sep">›</span> ${esc(label(i))}</div>
             <div class="m-memo">${r.ex ? '<span class="tag">対象外</span>' : ''}${!isIncome && t.amount < 0 ? '<span class="tag back">戻り</span>' : ''}${esc(t.memo)}</div>
           </div>
           <div class="m-right">

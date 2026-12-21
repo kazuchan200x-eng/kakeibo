@@ -120,7 +120,7 @@ const BankScreen = (() => {
     let h = '';
     for (const p of people) {
       const mine = accs.filter((a) => a.owner === p);
-      if (family()) h += `<div class="bk-owner">${esc(p)}</div>`;
+      if (family()) h += `<div class="bk-owner p${PEOPLE.indexOf(p)}">${esc(p)}</div>`;
       for (const kind of ['bank', 'card']) {
         const list = mine.filter((a) => a.kind === kind);
         if (!list.length) continue;
@@ -158,8 +158,8 @@ const BankScreen = (() => {
       <label class="bk-only"><input type="checkbox" id="bk-only" ${B.onlyUncat ? 'checked' : ''}> 未分類だけ</label>
       ${edit ? `<button type="button" class="btn small" data-act="manual">手入力 <kbd class="pc-only">Ins</kbd></button>` : ''}
     </div>${warnOld}`;
-    if (family() && acc.owner !== me()) head += '<div class="bk-note">家族全体の表示です。見るだけで、直すことはできません（<kbd>F4</kbd> で自分の表示へ）</div>';
-    else if (!edit && family()) head += '<div class="bk-note">家族全体の表示では直せません（<kbd>F4</kbd> で自分の表示へ）</div>';
+    if (family() && acc.owner !== me()) head += '<div class="bk-note bk-fam">家族全体の表示です。見るだけで、直すことはできません<span class="pc-only">（<kbd>F4</kbd> で自分の表示へ）</span></div>';
+    else if (!edit && family()) head += '<div class="bk-note bk-fam">家族全体の表示では直せません<span class="pc-only">（<kbd>F4</kbd> で自分の表示へ）</span></div>';
 
     let table;
     if (isBank) {
