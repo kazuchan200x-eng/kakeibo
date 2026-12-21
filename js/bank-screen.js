@@ -1,4 +1,4 @@
-// 口座の画面（F6。追加仕様書 5〜7章）
+// 口座の画面（F3。追加仕様書 5〜7章）
 // 左に口座・カードの一覧、右に選んだ口座の明細（月ごと）。カードの引き落とし行の下に、カードの明細を並べる。
 // 自分の口座・カードだけを操作できる。家族全体の表示では見るだけ。
 'use strict';
@@ -158,8 +158,8 @@ const BankScreen = (() => {
       <label class="bk-only"><input type="checkbox" id="bk-only" ${B.onlyUncat ? 'checked' : ''}> 未分類だけ</label>
       ${edit ? `<button type="button" class="btn small" data-act="manual">手入力 <kbd class="pc-only">Ins</kbd></button>` : ''}
     </div>${warnOld}`;
-    if (family() && acc.owner !== me()) head += '<div class="bk-note">家族全体の表示です。見るだけで、直すことはできません（<kbd>F3</kbd> で自分の表示へ）</div>';
-    else if (!edit && family()) head += '<div class="bk-note">家族全体の表示では直せません（<kbd>F3</kbd> で自分の表示へ）</div>';
+    if (family() && acc.owner !== me()) head += '<div class="bk-note">家族全体の表示です。見るだけで、直すことはできません（<kbd>F4</kbd> で自分の表示へ）</div>';
+    else if (!edit && family()) head += '<div class="bk-note">家族全体の表示では直せません（<kbd>F4</kbd> で自分の表示へ）</div>';
 
     let table;
     if (isBank) {
@@ -412,7 +412,7 @@ const BankScreen = (() => {
 
   // ───────── 取り込み ─────────
   function pickFiles() {
-    if (family()) { App.toast('取り込みは自分の表示でしてください（F3）'); return; }
+    if (family()) { App.toast('取り込みは自分の表示でしてください（F4）'); return; }
     $('#bk-file').value = '';
     $('#bk-file').click();
   }
@@ -424,7 +424,7 @@ const BankScreen = (() => {
   }
 
   async function importFiles(files) {
-    if (family()) { App.toast('取り込みは自分の表示でしてください（F3）'); return; }
+    if (family()) { App.toast('取り込みは自分の表示でしてください（F4）'); return; }
     const items = [];
     for (const f of files) {
       try {
@@ -572,7 +572,7 @@ const BankScreen = (() => {
           <button type="button" class="btn" data-act="addBank">＋ 銀行口座</button><button type="button" class="btn" data-act="addCard">＋ カード</button>
           <button type="button" class="btn" data-act="closeSettings">閉じる</button></div>`}
       </div>
-      ${family() ? '<p class="bk-note">家族全体の表示では直せません（F3 で自分の表示へ）</p>' : ''}
+      ${family() ? '<p class="bk-note">家族全体の表示では直せません（F4 で自分の表示へ）</p>' : ''}
       ${card('銀行口座', banks.length, table(`<tr><th>名前</th><th>取り込みの形式</th><th>見分ける印</th><th colspan="3">始めの残高</th><th></th></tr>${banks.map(row).join('')}`)
         + '<p class="st-note">「見分ける印」: 同じ形式の口座・カードが複数あるとき、ファイル名やカード名にこの文字があればその口座にします（例: 支店名）。口座番号は入れないでください（末尾3桁までにしてください）。</p>', 'k-income')}
       ${card('クレジットカード', cards.length, table(`<tr><th>名前</th><th>取り込みの形式</th><th>見分ける印</th><th>引き落とし口座</th><th>銀行の摘要に出る文字</th><th>取り込み開始</th><th></th></tr>${cards.map(row).join('')}`)

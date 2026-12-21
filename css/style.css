@@ -146,8 +146,8 @@ kbd {
   gap: 16px;
   padding: 6px 12px;
   padding-bottom: max(6px, env(safe-area-inset-bottom));
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  background: #eef1f4;
+  border-top: 1px solid var(--line-strong);
 }
 .viewtoggle { display: flex; align-items: center; gap: 0; }
 .viewtoggle > kbd { margin-right: 6px; }
@@ -162,17 +162,20 @@ kbd {
 .viewtoggle button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .tabs { display: flex; gap: 6px; }
 .tabs button {
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: #fafbfc;
-  padding: 5px 14px 5px 8px;
-  color: var(--text);
+  border: 1px solid #b9c1c9;
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 6px 16px 6px 8px;
+  color: var(--text); font-weight: 600;
   display: flex; align-items: center; gap: 6px;
-  min-width: 112px;
+  min-width: 118px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .08);
 }
+.tabs button:hover { border-color: var(--accent); color: var(--accent); }
 .tabs button kbd { margin: 0 2px 0 0; }
-.tabs button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.tabs button.on kbd { border-color: var(--accent); color: var(--accent); }
+/* 今の画面は緑で塗る */
+.tabs button.on { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 700; box-shadow: 0 2px 6px rgba(15, 118, 110, .35); }
+.tabs button.on kbd { border-color: rgba(255, 255, 255, .6); background: rgba(255, 255, 255, .15); color: #fff; }
 .tabs .ti { font-size: 14px; }
 
 main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -632,8 +635,11 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
     flex-direction: column; gap: 1px; font-size: 11px; padding: 4px 0 6px; flex: 1;
     border: 0; background: none; min-width: 0; color: var(--muted); border-radius: 0;
   }
-  .tabs button.on { background: none; }
+  .tabs button.on { background: none; color: var(--accent); box-shadow: none; }
   .tabs .ti { font-size: 19px; }
+  /* スマホ: 今の画面は絵の後ろを緑の丸で塗る */
+  .tabs .ti { display: grid; place-items: center; width: 52px; height: 28px; border-radius: 14px; }
+  .tabs button.on .ti { background: var(--accent); color: #fff; }
   main { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 
   .screen { padding: 10px 12px; }
