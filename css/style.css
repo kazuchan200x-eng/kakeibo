@@ -824,14 +824,30 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
 .bk-imp th, .bk-imp td { padding: 6px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
 .bk-imp .num { text-align: right; white-space: nowrap; }
 .bk-split-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1fr); gap: 6px; align-items: center; margin-bottom: 6px; font-size: 14px; }
-.bk-settings { overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; }
-.bk-settings h2 { margin: 0 0 6px; font-size: 18px; }
-.bk-settings h3 { margin: 18px 0 6px; font-size: 15px; }
+.bk-settings { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+.bk-set-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bk-set-head h2 { margin: 0; font-size: 20px; }
+.bk-set-head h2 small { font-size: 14px; color: var(--muted); font-weight: 400; }
+.bk-set-head .row-buttons { margin-left: auto; }
+.bk-settings .bk-note { margin: 0; }
+.bk-settings .st-card { flex: none; }
+/* 銀行口座は青、カードは橙の線（口座の画面の入金・出金の色） */
+.bk-settings .st-card.k-income .st-title, .bk-settings .st-card.k-expense .st-title { box-shadow: inset 4px 0 0 var(--k); }
+.st-count { font-size: 12px; font-weight: 600; color: var(--muted); background: #eef0f2; border-radius: 10px; padding: 0 8px; }
+.bk-set-wrap { overflow-x: auto; margin: -12px -16px 0; }
+.bk-out { color: var(--exp); }
 .bk-set { border-collapse: collapse; width: 100%; font-size: 13px; }
-.bk-set th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
-.bk-set td { padding: 4px 6px; border-bottom: 1px solid #f0f1f3; }
+.bk-set th { text-align: left; color: var(--head-fg); background: var(--head-bg); font-weight: 600; font-size: 12px; padding: 7px 8px; white-space: nowrap; }
+.bk-set th:first-child, .bk-set td:first-child { padding-left: 16px; }
+.bk-set td { padding: 5px 8px; border-bottom: 1px solid var(--rule); }
+.bk-set tr:last-child td { border-bottom: 0; }
+.bk-set tr[data-id]:hover td { background: #f6f8f8; }
 .bk-set tr.is-hidden td { opacity: .55; }
 .bk-set .num { text-align: right; }
+.bk-set .bk-in { min-width: 110px; }
+.bk-set .bk-in[data-f="name"] { min-width: 140px; }
+.bk-set .bk-in[data-f="format"] { min-width: 150px; }
+.bk-set .bk-in.small { min-width: 90px; }
 #screen-bank.drop .bk-main { outline: 3px dashed var(--accent); outline-offset: -3px; border-radius: var(--radius); }
 
 @media (max-width: 767px) {

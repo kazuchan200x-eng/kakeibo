@@ -562,31 +562,32 @@ const BankScreen = (() => {
     const imps = BankStore.imports().filter((x) => x.owner === me()).slice(0, 30);
     const learned = BankStore.conf.rules.filter((r) => r.learned && r.owner === me());
     const ruleLabel = (r) => { const f = itemOf(r.itemId); return f ? `${f.c.no} ${f.c.name} / ${f.i.name}` : '?'; };
+    const cards = mine.filter((a) => a.kind === 'card');
+    const card = (title, count, body, extra = '') => `<div class="st-card ${extra}"><h3 class="st-title">${title}${count != null ? `<span class="st-count">${count}件</span>` : ''}</h3><div class="st-body">${body}</div></div>`;
+    const table = (html) => `<div class="bk-set-wrap"><table class="bk-set">${html}</table></div>`;
     $('#bk-main').innerHTML = `<div class="bk-settings">
-      <h2>口座の設定（${esc(me())}）</h2>
+      <div class="bk-set-head">
+        <h2>口座の設定<small>（${esc(me())}）</small></h2>
+        ${family() ? '' : `<div class="row-buttons"><button type="button" class="btn primary" data-act="saveSettings">保存</button>
+          <button type="button" class="btn" data-act="addBank">＋ 銀行口座</button><button type="button" class="btn" data-act="addCard">＋ カード</button>
+          <button type="button" class="btn" data-act="closeSettings">閉じる</button></div>`}
+      </div>
       ${family() ? '<p class="bk-note">家族全体の表示では直せません（F3 で自分の表示へ）</p>' : ''}
-      <h3>銀行口座</h3>
-      <table class="bk-set"><tr><th>名前</th><th>取り込みの形式</th><th>見分ける印</th><th colspan="3">始めの残高</th><th></th></tr>${banks.map(row).join('')}</table>
-      <h3>クレジットカード</h3>
-      <table class="bk-set"><tr><th>名前</th><th>取り込みの形式</th><th>見分ける印</th><th>引き落とし口座</th><th>銀行の摘要に出る文字</th><th>取り込み開始</th><th></th></tr>${mine.filter((a) => a.kind === 'card').map(row).join('')}</table>
-      ${family() ? '' : `<div class="row-buttons"><button type="button" class="btn primary" data-act="saveSettings">保存</button>
-        <button type="button" class="btn" data-act="addBank">銀行口座を足す</button><button type="button" class="btn" data-act="addCard">カードを足す</button>
-        <button type="button" class="btn" data-act="closeSettings">閉じる</button></div>`}
-      <p class="muted small">「見分ける印」: 同じ形式の口座・カードが複数あるとき、ファイル名やカード名にこの文字があればその口座にします（例: 支店名）。口座番号は入れないでください（末尾3桁までにしてください）。<br>
-      「銀行の摘要に出る文字」: 引き落とし口座の明細で、このカードの引き落としを見分けるのに使います。<br>
-      「取り込み開始」: この月の支払い分から取り込みます（例: 2027/01）。それより前の明細ファイルは取り込みません。</p>
-      <h3>取り込んだ回</h3>
-      ${imps.length ? `<table class="bk-set"><tr><th>取り込んだ日時</th><th>口座・カード</th><th>期間</th><th class="num">件数</th><th></th></tr>${imps.map((x) => {
+      ${card('銀行口座', banks.length, table(`<tr><th>名前</th><th>取り込みの形式</th><th>見分ける印</th><th colspan="3">始めの残高</th><th></th></tr>${banks.map(row).join('')}`)
+        + '<p class="st-note">「見分ける印」: 同じ形式の口座・カードが複数あるとき、ファイル名やカード名にこの文字があればその口座にします（例: 支店名）。口座番号は入れないでください（末尾3桁までにしてください）。</p>', 'k-income')}
+      ${card('クレジットカード', cards.length, table(`<tr><th>名前</th><th>取り込みの形式</th><th>見分ける印</th><th>引き落とし口座</th><th>銀行の摘要に出る文字</th><th>取り込み開始</th><th></th></tr>${cards.map(row).join('')}`)
+        + `<p class="st-note">「銀行の摘要に出る文字」: 引き落とし口座の明細で、このカードの引き落としを見分けるのに使います。<br>
+        「取り込み開始」: この月の支払い分から取り込みます（例: 2027/01）。それより前の明細ファイルは取り込みません。</p>`, 'k-expense')}
+      ${card('取り込んだ回', imps.length, imps.length ? table(`<tr><th>取り込んだ日時</th><th>口座・カード</th><th>期間</th><th class="num">件数</th><th></th></tr>${imps.map((x) => {
     const a = BankStore.account(x.account.slice(x.account.indexOf(':') + 1));
     return `<tr><td>${new Date(x.at).toLocaleString('ja-JP')}</td><td>${esc(a ? a.name : '?')}</td><td>${esc(x.from)}〜${esc(x.to)}</td><td class="num">${x.count}</td>
           <td>${family() ? '' : `<button type="button" class="btn small danger" data-undo="${esc(x.importId)}">この回を消す</button>`}</td></tr>`;
-  }).join('')}</table>` : '<p class="muted">まだありません。</p>'}
-      <h3>覚えた分類（自動分類のルール）</h3>
-      ${learned.length ? `<table class="bk-set"><tr><th>口座・カード</th><th>摘要・店名</th><th>入出金</th><th>分類</th><th></th></tr>${learned.map((r) => {
+  }).join('')}`) : '<p class="muted">まだありません。</p>')}
+      ${card('覚えた分類（自動分類のルール）', learned.length, learned.length ? table(`<tr><th>口座・カード</th><th>摘要・店名</th><th>入出金</th><th>分類</th><th></th></tr>${learned.map((r) => {
     const a = BankStore.account(r.account);
-    return `<tr><td>${esc(a ? a.name : '')}</td><td>${esc(r.text)}</td><td>${r.dir === 'in' ? '入金' : '出金'}</td><td>${esc(ruleLabel(r))}</td>
+    return `<tr><td>${esc(a ? a.name : '')}</td><td>${esc(r.text)}</td><td>${r.dir === 'in' ? '<span class="income">入金</span>' : '<span class="bk-out">出金</span>'}</td><td>${esc(ruleLabel(r))}</td>
           <td>${family() ? '' : `<button type="button" class="btn small" data-rule="${esc(r.id)}">忘れる</button>`}</td></tr>`;
-  }).join('')}</table>` : '<p class="muted">まだありません。口座の画面で分類を付けると、ここに覚えます。</p>'}
+  }).join('')}`) : '<p class="muted">まだありません。口座の画面で分類を付けると、ここに覚えます。</p>')}
     </div>`;
   }
 
