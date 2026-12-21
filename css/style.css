@@ -1009,3 +1009,21 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .bk-side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
   .bk-acc.on { background: var(--accent-soft); }
 }
+
+/* ── 設定（スマホ）: 切替を塗りつぶしのボタンに、ボタンを横幅いっぱいに ── */
+@media (max-width: 767px) {
+  .subtabs {
+    border: 1px solid var(--accent); border-radius: var(--radius); overflow: hidden; gap: 0;
+    background: var(--surface); margin-bottom: 10px;
+  }
+  .subtabs button { flex: 1; margin: 0; border: 0; border-radius: 0; padding: 9px 4px; font-weight: 700; color: var(--accent); }
+  .subtabs button.on { background: var(--accent); color: #fff; border: 0; }
+  .st-help { margin: 0 0 10px; }
+  .st-help a {
+    display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-weight: 700;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px;
+  }
+  .st-card .who-buttons .btn, .st-card .fs-seg button, .st-card .row-buttons .btn { flex: 1; justify-content: center; min-height: 42px; }
+  .st-card .fs-seg { display: flex; width: 100%; }
+  .st-card .row-buttons { flex-direction: column; }
+}
