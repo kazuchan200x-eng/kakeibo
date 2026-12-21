@@ -75,20 +75,23 @@ const MasterScreen = (() => {
       const cls = ['ms-slot'];
       if (s === M.cs) cls.push(M.pane === 'cat' ? 'sel' : 'cur');
       if (!c) cls.push('empty');
-      else if (c.hidden) cls.push('is-hidden');
+      else { cls.push('k-' + c.kind); if (c.hidden) cls.push('is-hidden'); }
       let body;
       if (r && r.kind === 'cat' && r.slot === s) body = renameInput(r);
       else if (c) {
         body = `<span class="nm">${esc(c.name)}</span>`
           + (c.kind === 'income' ? '<span class="tag inc">収入</span>' : '')
           + (c.hidden ? '<span class="tag">非表示</span>' : '')
-          + `<span class="cnt">${c.items.length}</span>`;
-      } else body = '<span class="nm">（空き）</span>';
+          + `<span class="cnt">内訳 ${c.items.length}</span>`;
+      } else body = '<span class="nm">＋ 空き</span>';
       return `<div class="${cls.join(' ')}" data-pane="cat" data-slot="${s}"><b class="no">${no}</b>${body}</div>`;
     }).join('');
 
     const c = curCat();
     $('#ms-item-title').textContent = c ? `内訳（${c.no} ${c.name}）` : '内訳';
+    // 内訳の欄も、選んでいる分類の区分（収入は青・支出は橙）の色にする
+    $('#ms-item-pane').classList.toggle('k-income', !!c && c.kind === 'income');
+    $('#ms-item-pane').classList.toggle('k-expense', !!c && c.kind === 'expense');
     if (!c) {
       $('#ms-item-list').innerHTML = '<div class="ms-none">この番号には分類がありません。<br>左で Enter を押すと分類を追加できます。</div>';
     } else {
@@ -104,7 +107,7 @@ const MasterScreen = (() => {
           body = `<span class="nm">${esc(i.name)}</span>`
             + (i.excluded ? '<span class="tag exc">対象外</span>' : '')
             + (i.hidden ? '<span class="tag">非表示</span>' : '');
-        } else body = '<span class="nm">（空き）</span>';
+        } else body = '<span class="nm">＋ 空き</span>';
         return `<div class="${cls.join(' ')}" data-pane="item" data-slot="${s}"><b class="no">${s + 1}</b>${body}</div>`;
       }).join('');
     }
@@ -114,7 +117,7 @@ const MasterScreen = (() => {
 
     const dirty = isDirty();
     const st = $('#ms-status');
-    st.textContent = dirty ? '● 保存していない変更があります' : '保存済み';
+    st.textContent = dirty ? '● 保存していない変更があります' : '✓ 保存済み';
     st.classList.toggle('dirty', dirty);
     $('#ms-save').disabled = !dirty;
     $('#ms-cancel').disabled = !dirty;

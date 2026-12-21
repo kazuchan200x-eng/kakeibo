@@ -437,10 +437,10 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 }
 .update-bar[hidden] { display: none; }
 
-/* ── 分類設定 ── */
+/* ── 分類設定（設定 › 分類と内訳） ── */
 .ms-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-.ms-status { font-size: 13px; color: var(--muted); }
-.ms-status.dirty { color: #8a5a00; font-weight: 600; }
+.ms-status { font-size: 12px; font-weight: 700; border-radius: 10px; padding: 2px 10px; background: var(--accent-soft); color: var(--accent); }
+.ms-status.dirty { background: var(--warn-soft); color: #8a5a00; }
 .ms-actions { margin-left: auto; display: flex; gap: 8px; }
 .btn:disabled { opacity: .45; cursor: default; }
 .ms-panes {
@@ -451,38 +451,49 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
 }
 .ms-pane.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-.ms-title { font-size: 12px; color: var(--muted); padding: 8px 12px; background: #f8f9fa; border-bottom: 1px solid var(--line); }
-.ms-pane.active .ms-title { color: var(--accent); font-weight: 600; }
+/* 欄の見出しは濃い帯（集計・口座の表の見出しとそろえる）。いま操作している欄は緑 */
+.ms-title { font-size: 13px; font-weight: 600; color: var(--head-fg); padding: 8px 12px; background: var(--head-bg); }
+.ms-pane.active .ms-title { background: var(--accent); color: #fff; }
 .ms-slot {
-  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px;
-  border-bottom: 1px solid #f0f1f3; cursor: pointer; white-space: nowrap;
+  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 12px;
+  border-bottom: 1px solid var(--rule); cursor: pointer; white-space: nowrap;
 }
 .ms-slot:last-child { border-bottom: 0; }
-.ms-slot:hover { background: #fafbfc; }
+.ms-slot:hover { background: #f1f5f5; }
 .ms-slot .no {
-  width: 24px; height: 24px; border-radius: 6px; background: #eef0f2; flex: none;
+  width: 24px; height: 24px; border-radius: 6px; background: #eef0f2; flex: none; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-variant-numeric: tabular-nums;
 }
+/* 分類は区分の色（収入は青・支出は橙）を左の線と番号に付ける */
+.ms-slot.k-income, .ms-slot.k-expense { box-shadow: inset 4px 0 0 var(--k); }
+.ms-slot.k-income .no, .ms-slot.k-expense .no, .ms-pane.k-income .ms-slot:not(.empty) .no, .ms-pane.k-expense .ms-slot:not(.empty) .no { background: var(--k-soft); color: var(--k); }
 .ms-slot .nm { overflow: hidden; text-overflow: ellipsis; }
+.ms-slot:not(.empty) .nm { font-weight: 600; }
 .ms-slot .tag { margin: 0; }
-.ms-slot .tag.inc { background: #e4ecfb; color: var(--income); }
+.ms-slot .tag.inc { background: var(--inc-soft); color: var(--inc); }
 .ms-slot .tag.exc { background: #fdecec; color: var(--neg); }
-.ms-slot .cnt { margin-left: auto; font-size: 12px; color: var(--muted); }
-.ms-slot.empty .nm { color: #a4a9b0; }
+.ms-slot .cnt { margin-left: auto; font-size: 11px; color: var(--muted); background: #f3f5f7; border-radius: 10px; padding: 0 8px; }
+.ms-slot.empty { background: #fafbfc; }
+.ms-slot.empty .no { background: none; border: 1px dashed var(--line-strong); color: #a4a9b0; font-weight: 400; }
+.ms-slot.empty .nm { color: #a4a9b0; font-size: 13px; }
 .ms-slot.is-hidden .nm { color: #a4a9b0; text-decoration: line-through; }
-.ms-slot.cur { background: #f1f5f4; }
-.ms-slot.sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
-.ms-panes:focus .ms-slot.sel { background: #cfe9e4; }
-.ms-slot.sel .no { background: var(--accent); color: #fff; }
+.ms-slot.cur { background: #e9f1f1; }
+.ms-slot.sel { background: var(--accent-soft) !important; box-shadow: inset 4px 0 0 var(--accent); }
+.ms-panes:focus .ms-slot.sel { background: #cfe9e4 !important; }
+.ms-slot.sel .no { background: var(--accent) !important; color: #fff !important; border: 0; }
 .ms-rename {
   flex: 1; height: 30px; border: 1px solid var(--accent); border-radius: 6px; padding: 0 8px;
   box-shadow: 0 0 0 3px var(--accent-soft); outline: none; min-width: 0;
 }
 .ms-none { padding: 24px 16px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+/* 右の詳しい欄: 見出しの帯（設定の札とそろえる） */
 .ms-detail {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 16px 14px; overflow: hidden;
 }
-.ms-detail h3 { margin: 0 0 4px; font-size: 16px; }
+.ms-detail h3 {
+  margin: 0 -16px 10px; padding: 9px 14px; font-size: 15px;
+  background: #f6f7f8; border-bottom: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--accent);
+}
 .ms-detail p { margin: 0 0 12px; font-size: 13px; }
 .ms-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .ms-btns .btn { min-height: 38px; padding: 6px 12px; }
@@ -498,7 +509,7 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 .seg button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
 .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .ms-keys {
-  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
+  margin-top: 16px; padding: 8px 12px; background: #f6f7f8; border: 1px solid var(--line); border-radius: 6px;
   font-size: 12px; color: var(--muted); line-height: 2;
 }
 
@@ -549,8 +560,8 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 }
 .rp-section th.rp-name { box-shadow: inset 4px 0 0 var(--k); padding-left: 14px; }
 tbody tr.rp-section:first-child th, tbody tr.rp-section:first-child td { border-top: 0; }
-tr.k-income { --k: var(--inc); --k-soft: var(--inc-soft); --k-sum: var(--inc-sum); }
-tr.k-expense { --k: var(--exp); --k-soft: var(--exp-soft); --k-sum: var(--exp-sum); }
+.k-income { --k: var(--inc); --k-soft: var(--inc-soft); --k-sum: var(--inc-sum); }
+.k-expense { --k: var(--exp); --k-soft: var(--exp-soft); --k-sum: var(--exp-sum); }
 .rp-cat .rp-name { font-weight: 600; }
 .rp-item th, .rp-item td { height: 28px; font-size: 13px; background: #fbfbfc; }
 .rp-table .rp-item .rp-name { padding-left: 24px; color: var(--muted); background: #fbfbfc; }
