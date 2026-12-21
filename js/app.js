@@ -793,6 +793,8 @@
       box.innerHTML = buttons.map((b, i) => `<button type="button" class="btn ${b.cls || ''} ${i === 0 ? 'primary' : ''}" data-i="${i}">${b.label}</button>`).join('');
       box.onclick = (e) => { const b = e.target.closest('button'); if (b) modalResolve(buttons[Number(b.dataset.i)].value); };
       $('#modal').dataset.keys = opts.keys ? '1' : '';
+      // 外側（暗いところ）を押すと閉じる（スマホでは Esc がないため）
+      $('#modal').onclick = (e) => { if (e.target === $('#modal') && !opts.noCancel && modalResolve) modalResolve(false); };
       $('#modal').onkeydown = (e) => {
         e.stopPropagation(); // 後ろの画面にキーを渡さない
         if (opts.keys) { const n = digitOf(e); const hit = buttons.find((b) => b.key === n); if (hit) { e.preventDefault(); modalResolve(hit.value); return; } }

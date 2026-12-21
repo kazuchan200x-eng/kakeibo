@@ -45,13 +45,13 @@ const BankScreen = (() => {
     let c = first != null ? cats().find((x) => x.no === first) : null;
     if (!c) {
       const id = await App.modal(`<h3>${esc(title)}</h3><p class="muted">分類を選んでください（数字キーでも選べます）</p>`,
-        cats().map((x) => ({ label: `<b>${x.no}</b>${esc(x.name)}`, value: x.id, key: x.no })), { keys: true });
+        cats().map((x) => ({ label: `<b>${x.no}</b>${esc(x.name)}`, value: x.id, key: x.no, cls: `k-${x.kind}` })).concat([{ label: 'やめる', value: null, cls: 'm-cancel' }]), { keys: true });
       if (!id) return null;
       c = catOf(id);
     }
     const items = c.items.filter((i) => !i.hidden).sort((a, b) => a.no - b.no);
     const itemId = await App.modal(`<h3>${esc(title)}</h3><p class="muted">${esc(`${c.no} ${c.name}`)} の内訳を選んでください</p>`,
-      items.map((i) => ({ label: `<b>${i.no}</b>${esc(i.name)}${i.excluded ? '（対象外）' : ''}`, value: i.id, key: i.no })), { keys: true });
+      items.map((i) => ({ label: `<b>${i.no}</b>${esc(i.name)}${i.excluded ? '（対象外）' : ''}`, value: i.id, key: i.no, cls: `k-${c.kind}` })).concat([{ label: 'やめる', value: null, cls: 'm-cancel' }]), { keys: true });
     if (!itemId) return null;
     return { categoryId: c.id, itemId };
   }
