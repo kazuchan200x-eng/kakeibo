@@ -1050,3 +1050,22 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .bk-set tr.is-hidden td { opacity: 1; }
   .bk-set tr.is-hidden { background: #f3f4f6; }
 }
+
+/* ── 分類と内訳（スマホ）: 一覧を2列にして短く、ボタンを横幅いっぱいに ── */
+@media (max-width: 767px) {
+  .ms-panes { gap: 10px; }
+  .ms-list { display: grid; grid-template-columns: 1fr 1fr; }
+  .ms-slot { height: 48px; padding: 0 6px 0 10px; gap: 6px; border-bottom: 1px solid var(--rule); }
+  .ms-slot:nth-child(odd) { border-right: 1px solid var(--rule); }
+  .ms-slot:last-child { border-bottom: 1px solid var(--rule); }
+  .ms-slot .nm { min-width: 0; font-size: 14px; }
+  .ms-slot .cnt { padding: 0 5px; font-size: 10px; }
+  .ms-slot .tag.inc { display: none; }
+  .ms-slot .tag { font-size: 10px; padding: 0 4px; }
+  .ms-slot.empty { height: 40px; }
+  .ms-detail { padding-bottom: 12px; }
+  .ms-btns { display: grid; grid-template-columns: 1fr 1fr; }
+  .ms-btns .btn { justify-content: center; min-height: 44px; }
+  .ms-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ms-actions .btn { min-height: 44px; }
+}
