@@ -982,3 +982,30 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
     background: #e9edf0; border-radius: 6px; color: #3d444b;
   }
 }
+
+/* ── 口座（スマホ）: 見出しを濃い帯に、4つの数字を1行に ── */
+@media (max-width: 767px) {
+  #screen-bank .bk-head {
+    background: var(--head-bg); color: #fff; border-radius: var(--radius);
+    padding: 8px 10px; gap: 6px 8px; margin-bottom: 8px;
+  }
+  #screen-bank .bk-head h2 { color: #fff; font-size: 17px; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #screen-bank .bk-head h2 small { color: var(--head-fg); }
+  #screen-bank .bk-month { margin-left: auto; }
+  #screen-bank .bk-month b { min-width: 96px; font-size: 15px; }
+  #screen-bank .bk-month .nav { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .35); color: #fff; }
+  #screen-bank .bk-only { color: var(--head-fg); font-size: 13px; flex: 1 1 auto; }
+  #screen-bank .bk-head .btn { background: #fff; border-color: #fff; color: var(--text); font-weight: 600; }
+  #screen-bank .bk-head .bk-only:first-of-type { flex-basis: 50%; }
+  .bk-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0 0 8px; }
+  .bk-stats .st { padding: 4px 6px; border-top-width: 3px; }
+  .bk-stats .st span { font-size: 10px; }
+  .bk-stats .st b { font-size: 14px; align-self: flex-end; }
+  .bk-table { border-radius: var(--radius); }
+  .bk-tr { min-height: 50px; }
+  .bk-tr > span:nth-child(1) { font-weight: 600; }
+  .bk-tr > span:nth-child(4), .bk-tr > span:nth-child(5) { font-size: 15px; }
+  .bk-table:not(.card) .bk-tr > span:nth-child(6) { font-weight: 600; }
+  .bk-side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .bk-acc.on { background: var(--accent-soft); }
+}
