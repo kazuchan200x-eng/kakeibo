@@ -30,7 +30,6 @@ const ReportScreen = (() => {
     ps: [],
   };
 
-  const isFamily = () => R.who === 'all'; // 全員の分を見ているか（明細の一覧に「人」の列を出す）
   const cats = () => Store.master.categories.slice().sort((a, b) => noKey(a.no) - noKey(b.no));
   function findItem(id) {
     for (const c of Store.master.categories) {
@@ -248,7 +247,7 @@ const ReportScreen = (() => {
     };
     const list = R.all.filter(ok).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     if (!list.length) return;
-    const fam = isFamily();
+    const fam = R.who === 'all'; // 全員の分なら、明細の一覧に「人」の列を出す
     const lines = list.slice(0, 300).map((t) => {
       const f = findItem(t.itemId);
       const amt = t.amount;

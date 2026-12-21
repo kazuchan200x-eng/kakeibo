@@ -75,7 +75,6 @@
   // ───────── 状態 ─────────
   const S = {
     screen: 'input',
-    view: 'me', // 'me' | 'family'
     month: monthOf(todayYmd()),
     sel: -1, // 一覧で選んでいる行（-1 = 入力行にいる）
     editingId: null,
@@ -89,7 +88,7 @@
   const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0);
   const scope = () => {
     const all = Store.all();
-    return S.view === 'me' ? all.filter((t) => t.recorder === me()) : all;
+    return all.filter((t) => t.recorder === me()); // 入力の画面は自分の明細だけ
   };
   const balanceOf = (list) => list.reduce((s, t) => s + sign(t) * t.amount, 0);
 
@@ -120,9 +119,6 @@
   };
 
   function render() {
-    const fam = S.view === 'family';
-    document.body.classList.toggle('family', fam);
-    document.querySelectorAll('.viewtoggle button').forEach((b) => b.classList.toggle('on', b.dataset.view === S.view));
     $('#who').textContent = me() ? `記入者: ${me()}` : '';
     const [y, m] = S.month.split('-').map(Number);
     $('#m-title').textContent = `${y}年${m}月`;
@@ -132,43 +128,28 @@
     if (S.sel >= S.rows.length) S.sel = S.rows.length - 1;
 
     renderBalances();
-    renderLedger(data, fam);
-    renderMobile(data, fam);
-    $('#entry').hidden = fam;
-    $('#family-note').hidden = !fam;
-    $('#fab').hidden = fam;
+    renderLedger(data);
+    renderMobile(data);
     renderSettings();
   }
 
   function renderBalances() {
     const all = Store.all();
     const box = $('#balances');
-    if (S.view === 'me') {
-      const b = balanceOf(all.filter((t) => t.recorder === me()));
-      box.innerHTML = `<div class="bal-item main"><span>財布の残高</span><b class="${b < 0 ? 'neg' : ''}">${yen(b)}円</b></div>`;
-    } else {
-      let total = 0;
-      const parts = PEOPLE.map((p) => {
-        const b = balanceOf(all.filter((t) => t.recorder === p));
-        total += b;
-        return `<div class="bal-item"><span><i class="who-badge p${PEOPLE.indexOf(p)}">${esc(p)}</i>の財布</span><b class="${b < 0 ? 'neg' : ''}">${yen(b)}円</b></div>`;
-      });
-      box.innerHTML = parts.join('') + `<div class="bal-item main"><span>合計</span><b class="${total < 0 ? 'neg' : ''}">${yen(total)}円</b></div>`;
-    }
+    const b = balanceOf(all.filter((t) => t.recorder === me()));
+    box.innerHTML = `<div class="bal-item main"><span>財布の残高</span><b class="${b < 0 ? 'neg' : ''}">${yen(b)}円</b></div>`;
   }
 
-  function renderLedger(data, fam) {
-    $('#ledger').classList.toggle('fam', fam);
+  function renderLedger(data) {
     $('#l-head').innerHTML =
-      ['日付', fam ? '記入者' : null, '分類', '内訳', '収入', '支出', '残高', '備考']
-        .filter((x) => x !== null)
+      ['日付', '分類', '内訳', '収入', '支出', '残高', '備考']
         .map((h) => `<div class="cell ${['収入', '支出', '残高'].includes(h) ? 'num' : ''} ${h === '残高' ? 'bal' : ''}">${h}</div>`).join('');
 
     const html = [];
     let prevDate = null;
     let day = -1; // 日ごとに地の色を交互にする
     if (!data.rows.length) {
-      html.push(`<div class="empty">この月の明細はまだありません。${fam ? '' : '上の行から入力できます。'}</div>`);
+      html.push(`<div class="empty">この月の明細はまだありません。上の行から入力できます。</div>`);
     }
     S.rows.forEach((r, idx) => {
       const t = r.t, c = cat(t.categoryId), i = item(t.itemId);
@@ -185,7 +166,6 @@
       const back = t.amount < 0 ? 'back' : '';
       html.push(`<div class="${cls.join(' ')}" data-idx="${idx}">
         <div class="cell date ${dowClass(t.date)} ${repeat ? 'repeat' : ''}">${fmtDate(t.date)}</div>
-        ${fam ? `<div class="cell who-cell">${esc(t.recorder)}</div>` : ''}
         <div class="cell">${esc(label(c))}</div>
         <div class="cell">${esc(label(i))}</div>
         <div class="cell num income ${back}">${isIncome ? amt(t.amount) : ''}</div>
@@ -199,7 +179,6 @@
 
     $('#l-foot').innerHTML = `
       <div class="cell">月の合計</div>
-      ${fam ? '<div class="cell"></div>' : ''}
       <div class="cell"></div>
       <div class="cell muted">前月からの残高 ${yen(data.opening)}</div>
       <div class="cell num income">${amt(data.income)}</div>
@@ -215,7 +194,7 @@
     });
   }
 
-  function renderMobile(data, fam) {
+  function renderMobile(data) {
     const groups = new Map();
     data.rows.slice().reverse().forEach((r) => {
       if (!groups.has(r.t.date)) groups.set(r.t.date, []);
@@ -226,8 +205,7 @@
       <div class="out"><span>支出</span><b>${amt(data.expense)}</b></div>
       <div class="end"><span>月末の残高</span><b class="${data.closing < 0 ? 'neg' : ''}">${yen(data.closing)}</b></div>
     </div>`];
-    if (fam) out.push('<div class="m-famnote">👪 家族全体の表示です。見るだけで、直すことはできません。</div>');
-    if (!groups.size) out.push(`<div class="empty">この月の明細はまだありません。${fam ? '' : '右下の ＋ から入力できます。'}</div>`);
+    if (!groups.size) out.push(`<div class="empty">この月の明細はまだありません。右下の ＋ から入力できます。</div>`);
     for (const [date, list] of groups) {
       // その日の合計（対象外は数えない）
       let dIn = 0, dOut = 0;
@@ -243,7 +221,7 @@
         const isIncome = c && c.kind === 'income';
         out.push(`<button type="button" class="m-card ${isIncome ? 'k-income' : 'k-expense'} ${r.ex ? 'excluded' : ''}" data-id="${t.id}">
           <div class="m-left">
-            <div class="m-cat">${fam ? `<span class="who-badge p${PEOPLE.indexOf(t.recorder)}">${esc(t.recorder)}</span>` : ''}<b>${esc(label(c))}</b> <span class="sep">›</span> ${esc(label(i))}</div>
+            <div class="m-cat"><b>${esc(label(c))}</b> <span class="sep">›</span> ${esc(label(i))}</div>
             <div class="m-memo">${r.ex ? '<span class="tag">対象外</span>' : ''}${!isIncome && t.amount < 0 ? '<span class="tag back">戻り</span>' : ''}${esc(t.memo)}</div>
           </div>
           <div class="m-right">
@@ -435,7 +413,7 @@
   }
 
   function startEdit(t) {
-    if (S.view !== 'me' || t.recorder !== me()) return;
+    if (t.recorder !== me()) return;
     S.editingId = t.id;
     setEntryDate(t.date);
     setEntryCat(t.categoryId);
@@ -564,7 +542,7 @@
   function leaveListMode() {
     S.sel = -1;
     render();
-    if (S.view === 'me') autoFocusDate();
+    autoFocusDate();
   }
 
   function bindRows() {
@@ -572,19 +550,18 @@
     rowsEl.addEventListener('keydown', (e) => {
       if (!S.rows.length) return;
       if (S.sel < 0) S.sel = 0;
-      const fam = S.view === 'family';
       switch (e.key) {
         case 'ArrowUp':
           e.preventDefault();
-          if (S.sel <= 0 && !fam) leaveListMode();
+          if (S.sel <= 0) leaveListMode();
           else { S.sel = Math.max(0, S.sel - 1); render(); }
           break;
         case 'ArrowDown': e.preventDefault(); S.sel = Math.min(S.rows.length - 1, S.sel + 1); render(); break;
         case 'Home': e.preventDefault(); S.sel = 0; render(); break;
         case 'End': e.preventDefault(); S.sel = S.rows.length - 1; render(); break;
-        case 'Enter': e.preventDefault(); if (!fam) startEdit(S.rows[S.sel].t); break;
+        case 'Enter': e.preventDefault(); startEdit(S.rows[S.sel].t); break;
         case 'Delete':
-        case 'Backspace': e.preventDefault(); if (!fam) confirmDelete(S.rows[S.sel].t, () => rowsEl.focus()); break;
+        case 'Backspace': e.preventDefault(); confirmDelete(S.rows[S.sel].t, () => rowsEl.focus()); break;
         case 'Escape': e.preventDefault(); leaveListMode(); break;
       }
     });
@@ -592,7 +569,6 @@
       const r = e.target.closest('.row');
       if (!r) return;
       const t = S.rows[Number(r.dataset.idx)].t;
-      if (S.view === 'family') { S.sel = Number(r.dataset.idx); render(); return; }
       openSheet(t);
     });
   }
@@ -631,7 +607,6 @@
   const SH = { open: false, id: null, date: null, catId: null, itemId: null, amount: '', neg: false, memo: '', step: 'cat' };
 
   function openSheet(t) {
-    if (S.view !== 'me') return;
     Object.assign(SH, t
       ? { open: true, id: t.id, date: t.date, catId: t.categoryId, itemId: t.itemId, amount: String(Math.abs(t.amount)), neg: t.amount < 0, memo: t.memo, step: 'amount' }
       : { open: true, id: null, date: defaultDateForMonth(), catId: null, itemId: null, amount: '', neg: false, memo: '', step: 'cat' });
@@ -846,18 +821,7 @@
   }
   function focusHome() {
     if (isNarrow() || isTouch()) return;
-    if (S.view === 'me') F.date.focus();
-    else { if (S.sel < 0) S.sel = 0; render(); $('#rows').focus(); }
-  }
-  function setView(v) {
-    S.view = v;
-    S.sel = -1;
-    clearEntry();
-    setEntryDate(defaultDateForMonth());
-    render();
-    if (S.screen === 'input') focusHome();
-    if (S.screen === 'report') ReportScreen.refresh();
-    if (S.screen === 'bank') BankScreen.refresh();
+    F.date.focus();
   }
   function moveMonth(n) {
     S.month = addMonths(S.month, n);
@@ -897,7 +861,6 @@
     $('#mlist').addEventListener('click', (e) => {
       const c = e.target.closest('.m-card');
       if (!c) return;
-      if (S.view === 'family') { toast('家族全体の表示では修正できません'); return; }
       openSheet(Store.get(c.dataset.id));
     });
 
@@ -1048,7 +1011,7 @@
   }
 
   // 分類設定画面（master-screen.js）から使う道具
-  window.App = { modal, toast, esc, digitOf, isNarrow, view: () => S.view, me, refresh: () => { refreshEntryLabels(); render(); }, showScreen, parseDateInput, fmtDate, dowClass };
+  window.App = { modal, toast, esc, digitOf, isNarrow, me, refresh: () => { refreshEntryLabels(); render(); }, showScreen, parseDateInput, fmtDate, dowClass };
 
   init();
 })();

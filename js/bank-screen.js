@@ -1,6 +1,6 @@
 // 口座の画面（F3。追加仕様書 5〜7章）
 // 左に口座・カードの一覧、右に選んだ口座の明細（月ごと）。カードの引き落とし行の下に、カードの明細を並べる。
-// 自分の口座・カードだけを操作できる。家族全体の表示では見るだけ。
+// 自分の口座・カードだけを出し、操作する（家族の分は集計の画面で見る）。
 'use strict';
 
 const BankScreen = (() => {
@@ -25,9 +25,8 @@ const BankScreen = (() => {
   };
 
   const me = () => App.me();
-  const family = () => App.view() === 'family';
-  const canEdit = (acc) => !!acc && !family() && acc.owner === me();
-  const visibleAccounts = () => BankStore.accounts().filter((a) => !a.hidden && (family() || a.owner === me()));
+  const canEdit = (acc) => !!acc && acc.owner === me();
+  const visibleAccounts = () => BankStore.accounts().filter((a) => !a.hidden && a.owner === me());
 
   // ───────── 分類 ─────────
   const cats = () => Store.master.categories.filter((c) => !c.hidden).sort((a, b) => noKey(a.no) - noKey(b.no));
@@ -116,22 +115,17 @@ const BankScreen = (() => {
   }
 
   function renderSide(accs) {
-    const people = family() ? PEOPLE : [me()];
     let h = '';
-    for (const p of people) {
-      const mine = accs.filter((a) => a.owner === p);
-      if (family()) h += `<div class="bk-owner p${PEOPLE.indexOf(p)}">${esc(p)}</div>`;
-      for (const kind of ['bank', 'card']) {
-        const list = mine.filter((a) => a.kind === kind);
-        if (!list.length) continue;
-        h += `<div class="bk-kind">${kind === 'bank' ? '銀行口座' : 'クレジットカード'}</div>`;
-        h += list.map((a) => `<button type="button" class="bk-acc ${a.id === B.accId && B.mode === 'list' ? 'on' : ''}" data-acc="${esc(a.id)}">
-          <span class="nm">${esc(a.name)}</span><span class="info">${sideInfo(a)}</span></button>`).join('');
-      }
+    for (const kind of ['bank', 'card']) {
+      const list = accs.filter((a) => a.kind === kind);
+      if (!list.length) continue;
+      h += `<div class="bk-kind">${kind === 'bank' ? '銀行口座' : 'クレジットカード'}</div>`;
+      h += list.map((a) => `<button type="button" class="bk-acc ${a.id === B.accId && B.mode === 'list' ? 'on' : ''}" data-acc="${esc(a.id)}">
+        <span class="nm">${esc(a.name)}</span><span class="info">${sideInfo(a)}</span></button>`).join('');
     }
     if (!accs.length) h += '<div class="muted bk-none">口座・カードがありません。「口座の設定」で足してください。</div>';
     h += `<div class="bk-side-btns">
-      ${family() ? '' : `<button type="button" class="btn small pc-only" data-act="import">取り込み <kbd>Ctrl+O</kbd></button>`}
+      <button type="button" class="btn small pc-only" data-act="import">取り込み <kbd>Ctrl+O</kbd></button>
       <button type="button" class="btn small ${B.mode === 'settings' ? 'primary' : ''}" data-act="settings">口座の設定</button></div>`;
     $('#bk-side').innerHTML = h;
   }
@@ -149,7 +143,7 @@ const BankScreen = (() => {
 
     const warnOld = BankStore.sync.serverOld ? '<div class="bk-warn">⚠ スプレッドシート側（GAS）のコードが古いため、口座の明細はこの端末にだけ保存しています。初期設定ガイドの手順で GAS を入れ替えてください。</div>' : '';
     let head = `<div class="bk-head">
-      <h2>${esc(acc.name)}${family() ? `<small>（${esc(acc.owner)}）</small>` : ''}</h2>
+      <h2>${esc(acc.name)}</h2>
       <div class="bk-month">
         <button type="button" class="nav" data-move="-1" aria-label="前の月">◀</button>
         <b>${y}年${m}月${isBank ? '' : '払い'}</b>
@@ -158,8 +152,6 @@ const BankScreen = (() => {
       <label class="bk-only"><input type="checkbox" id="bk-only" ${B.onlyUncat ? 'checked' : ''}> 未分類だけ</label>
       ${edit ? `<button type="button" class="btn small" data-act="manual">手入力 <kbd class="pc-only">Ins</kbd></button>` : ''}
     </div>${warnOld}`;
-    if (family() && acc.owner !== me()) head += '<div class="bk-note bk-fam">家族全体の表示です。見るだけで、直すことはできません<span class="pc-only">（<kbd>F4</kbd> で自分の表示へ）</span></div>';
-    else if (!edit && family()) head += '<div class="bk-note bk-fam">家族全体の表示では直せません<span class="pc-only">（<kbd>F4</kbd> で自分の表示へ）</span></div>';
 
     let table;
     if (isBank) {
@@ -260,7 +252,7 @@ const BankScreen = (() => {
   async function rowMenu(r) {
     const acc = BankStore.account(B.accId);
     if (!r) return;
-    if (!canEdit(acc)) { App.toast(family() ? '家族全体の表示では直せません' : 'ほかの人の口座は直せません'); return; }
+    if (!canEdit(acc)) { App.toast('ほかの人の口座は直せません'); return; }
     const t = r.kind === 'bill' ? null : r.t;
     const opts = [];
     if (classifiable(r)) opts.push({ label: '分類を付ける', value: 'cat' });
@@ -469,7 +461,6 @@ const BankScreen = (() => {
 
   // ───────── 取り込み ─────────
   function pickFiles() {
-    if (family()) { App.toast('取り込みは自分の表示でしてください（F4）'); return; }
     $('#bk-file').value = '';
     $('#bk-file').click();
   }
@@ -481,7 +472,6 @@ const BankScreen = (() => {
   }
 
   async function importFiles(files) {
-    if (family()) { App.toast('取り込みは自分の表示でしてください（F4）'); return; }
     const items = [];
     for (const f of files) {
       try {
@@ -605,17 +595,16 @@ const BankScreen = (() => {
     const fmtOpts = (kind, cur) => Object.entries(BANK_FORMATS)
       .filter(([k]) => k === 'manual' || (kind === 'bank' ? ['mufg', 'mizuho', 'jibun', 'yucho'] : ['vpass', 'rakuten', 'aeon', 'jwest', 'nicos', 'paypay', 'aupay', 'uc', 'jcb', 'jaccs', 'toyota']).includes(k))
       .map(([k, l]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
-    const ro = family() ? 'disabled' : '';
     const row = (a) => `<tr data-id="${esc(a.id)}" class="${a.hidden ? 'is-hidden' : ''}">
-      <td data-label="名前"><input class="bk-in" data-f="name" value="${esc(a.name)}" maxlength="20" ${ro}></td>
-      <td data-label="取り込みの形式"><select class="bk-in" data-f="format" ${ro}>${fmtOpts(a.kind, a.format)}</select></td>
-      <td data-label="見分ける印"><input class="bk-in" data-f="matchHint" value="${esc(a.matchHint || '')}" placeholder="ファイル名などに含む文字" ${ro}></td>
+      <td data-label="名前"><input class="bk-in" data-f="name" value="${esc(a.name)}" maxlength="20"></td>
+      <td data-label="取り込みの形式"><select class="bk-in" data-f="format">${fmtOpts(a.kind, a.format)}</select></td>
+      <td data-label="見分ける印"><input class="bk-in" data-f="matchHint" value="${esc(a.matchHint || '')}" placeholder="ファイル名などに含む文字"></td>
       ${a.kind === 'card'
-    ? `<td data-label="引き落とし口座"><select class="bk-in" data-f="payFrom" ${ro}><option value="">（なし）</option>${banks.map((b) => `<option value="${esc(b.id)}" ${b.id === a.payFrom ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></td>
-         <td data-label="銀行の摘要に出る文字"><input class="bk-in" data-f="bankKeyword" value="${esc(a.bankKeyword || '')}" placeholder="例: ミツイスミトモカ" ${ro}></td>
-         <td data-label="取り込み開始"><input class="bk-in small" data-f="startMonth" value="${esc((a.startMonth || '').replace('-', '/'))}" placeholder="（なし）" ${ro}></td>`
-    : `<td colspan="3" data-label="始めの残高"><input class="bk-in num" data-f="openingBalance" value="${a.openingBalance == null ? '' : a.openingBalance}" placeholder="取り込むと自動で入ります" inputmode="numeric" ${ro}>${a.openingDate ? `<small class="muted">（${esc(a.openingDate)} の前）</small>` : ''}</td>`}
-      <td class="bk-set-hide"><label><input type="checkbox" data-f="hidden" ${a.hidden ? 'checked' : ''} ${ro}> 使わない</label></td></tr>`;
+    ? `<td data-label="引き落とし口座"><select class="bk-in" data-f="payFrom"><option value="">（なし）</option>${banks.map((b) => `<option value="${esc(b.id)}" ${b.id === a.payFrom ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></td>
+         <td data-label="銀行の摘要に出る文字"><input class="bk-in" data-f="bankKeyword" value="${esc(a.bankKeyword || '')}" placeholder="例: ミツイスミトモカ"></td>
+         <td data-label="取り込み開始"><input class="bk-in small" data-f="startMonth" value="${esc((a.startMonth || '').replace('-', '/'))}" placeholder="（なし）"></td>`
+    : `<td colspan="3" data-label="始めの残高"><input class="bk-in num" data-f="openingBalance" value="${a.openingBalance == null ? '' : a.openingBalance}" placeholder="取り込むと自動で入ります" inputmode="numeric">${a.openingDate ? `<small class="muted">（${esc(a.openingDate)} の前）</small>` : ''}</td>`}
+      <td class="bk-set-hide"><label><input type="checkbox" data-f="hidden" ${a.hidden ? 'checked' : ''}> 使わない</label></td></tr>`;
     const imps = BankStore.imports().filter((x) => x.owner === me()).slice(0, 30);
     const learned = BankStore.conf.rules.filter((r) => r.learned && r.owner === me());
     const ruleLabel = (r) => { const f = itemOf(r.itemId); return f ? `${f.c.no} ${f.c.name} / ${f.i.name}` : '?'; };
@@ -625,11 +614,10 @@ const BankScreen = (() => {
     $('#bk-main').innerHTML = `<div class="bk-settings">
       <div class="bk-set-head">
         <h2>口座の設定<small>（${esc(me())}）</small></h2>
-        ${family() ? '' : `<div class="row-buttons"><button type="button" class="btn primary" data-act="saveSettings">保存</button>
+        <div class="row-buttons"><button type="button" class="btn primary" data-act="saveSettings">保存</button>
           <button type="button" class="btn" data-act="addBank">＋ 銀行口座</button><button type="button" class="btn" data-act="addCard">＋ カード</button>
-          <button type="button" class="btn" data-act="closeSettings">閉じる</button></div>`}
+          <button type="button" class="btn" data-act="closeSettings">閉じる</button></div>
       </div>
-      ${family() ? '<p class="bk-note">家族全体の表示では直せません（F4 で自分の表示へ）</p>' : ''}
       ${card('銀行口座', banks.length, table(`<tr><th>名前</th><th>取り込みの形式</th><th>見分ける印</th><th colspan="3">始めの残高</th><th></th></tr>${banks.map(row).join('')}`)
         + '<p class="st-note">「見分ける印」: 同じ形式の口座・カードが複数あるとき、ファイル名やカード名にこの文字があればその口座にします（例: 支店名）。口座番号は入れないでください（末尾3桁までにしてください）。</p>', 'k-income')}
       ${card('クレジットカード', cards.length, table(`<tr><th>名前</th><th>取り込みの形式</th><th>見分ける印</th><th>引き落とし口座</th><th>銀行の摘要に出る文字</th><th>取り込み開始</th><th></th></tr>${cards.map(row).join('')}`)
@@ -638,12 +626,12 @@ const BankScreen = (() => {
       ${card('取り込んだ回', imps.length, imps.length ? table(`<tr><th>取り込んだ日時</th><th>口座・カード</th><th>期間</th><th class="num">件数</th><th></th></tr>${imps.map((x) => {
     const a = BankStore.account(x.account.slice(x.account.indexOf(':') + 1));
     return `<tr><td data-label="取り込んだ日時">${new Date(x.at).toLocaleString('ja-JP')}</td><td data-label="口座・カード">${esc(a ? a.name : '?')}</td><td data-label="期間">${esc(x.from)}〜${esc(x.to)}</td><td class="num" data-label="件数">${x.count}</td>
-          <td>${family() ? '' : `<button type="button" class="btn small danger" data-undo="${esc(x.importId)}">この回を消す</button>`}</td></tr>`;
+          <td><button type="button" class="btn small danger" data-undo="${esc(x.importId)}">この回を消す</button></td></tr>`;
   }).join('')}`) : '<p class="muted">まだありません。</p>')}
       ${card('覚えた分類（自動分類のルール）', learned.length, learned.length ? table(`<tr><th>口座・カード</th><th>摘要・店名</th><th>入出金</th><th>分類</th><th></th></tr>${learned.map((r) => {
     const a = BankStore.account(r.account);
     return `<tr><td data-label="口座・カード">${esc(a ? a.name : '')}</td><td data-label="摘要・店名">${esc(r.text)}</td><td data-label="入出金">${r.dir === 'in' ? '<span class="income">入金</span>' : '<span class="bk-out">出金</span>'}</td><td data-label="分類">${esc(ruleLabel(r))}</td>
-          <td>${family() ? '' : `<button type="button" class="btn small" data-rule="${esc(r.id)}">忘れる</button>`}</td></tr>`;
+          <td><button type="button" class="btn small" data-rule="${esc(r.id)}">忘れる</button></td></tr>`;
   }).join('')}`) : '<p class="muted">まだありません。口座の画面で分類を付けると、ここに覚えます。</p>')}
     </div>`;
   }
