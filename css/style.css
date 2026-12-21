@@ -245,24 +245,37 @@ main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: 
 .entry {
   grid-template-columns: var(--cols-entry);
   border-bottom: 2px solid var(--accent);
-  background: #fbfdfc;
-  padding: 6px 0;
+  background: #d6eee9;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  padding: 8px 0;
 }
 .entry .cell { padding: 0 4px; overflow: visible; }
 .entry input {
   width: 100%;
   height: 34px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid #9ccfc6;
   border-radius: 6px;
   padding: 0 8px;
   background: var(--surface);
   font-variant-numeric: tabular-nums;
 }
+.entry input::placeholder { color: #7f8a92; }
 .entry input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .entry input[readonly] { cursor: pointer; caret-color: transparent; }
 #f-amount { text-align: right; font-weight: 600; }
 .entry.is-income #f-amount { color: var(--income); }
-.entry.editing { background: var(--warn-soft); border-bottom-color: #d49a00; }
+.entry.editing { background: var(--warn-soft); border-bottom-color: #d49a00; box-shadow: inset 0 0 0 1.5px #d49a00; }
+.entry.editing input { border-color: #e3c56b; }
+/* 空いている列（支出の下）に「新しい明細」の札。直しているときは「修正中」が出る */
+.entry .state { display: flex; align-items: center; justify-content: center; }
+.entry:not(.editing) .state:empty::before {
+  content: "＋ 新しい明細"; background: var(--accent); color: #fff; font-weight: 700;
+  border-radius: 6px; padding: 5px 8px; font-size: 12px; white-space: nowrap;
+}
+.entry.editing .state {
+  font-weight: 700; white-space: normal; line-height: 1.3; text-align: center; font-size: 11px;
+  background: #f3d36e; color: #5c3d00; border-radius: 6px; margin: 0 4px; padding: 3px 4px;
+}
 .state { font-size: 12px; color: #8a5a00; white-space: nowrap; }
 .family-note {
   border-bottom: 1px solid var(--line); padding: 10px 14px; font-size: 13px; color: var(--muted); background: #fafbfc;
