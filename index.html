@@ -152,42 +152,58 @@
         <button type="button" data-screen="settings" class="on">全般</button>
         <button type="button" data-screen="master">分類と内訳</button>
       </nav>
-      <div class="placeholder settings">
-        <h2>設定</h2>
-        <p class="help-link"><a href="guide.html">📖 使い方を見る</a><span class="muted pc-only">（どの画面でも <kbd>F1</kbd> で開けます）</span></p>
-        <h3>この端末で入力する人</h3>
-        <div class="who-buttons" id="who-buttons"></div>
-        <h3>文字の大きさ（この端末だけ）</h3>
-        <div class="seg fs-seg" id="fs-buttons" role="group" aria-label="文字の大きさ">
-          <button type="button" data-fs="s">小さめ</button>
-          <button type="button" data-fs="m">ふつう</button>
-          <button type="button" data-fs="l">大きめ</button>
-        </div>
-        <h3>同期（Google スプレッドシート）</h3>
-        <p class="muted">家族の端末すべてに、同じ URL と合言葉を入れます。</p>
-        <div class="form-grid">
-          <label for="sync-url">GAS の URL</label>
-          <input id="sync-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
-          <label for="sync-key">合言葉</label>
-          <div class="key-wrap">
-            <input id="sync-key" type="password" autocomplete="off" spellcheck="false">
-            <button type="button" class="btn small" id="sync-key-show">表示</button>
+      <p class="help-link st-help"><a href="guide.html">📖 使い方を見る</a><span class="muted pc-only">（どの画面でも <kbd>F1</kbd> で開けます）</span></p>
+      <div class="st-grid">
+        <div class="st-card">
+          <h3 class="st-title">この端末</h3>
+          <div class="st-body">
+            <div class="st-label">入力する人</div>
+            <div class="who-buttons" id="who-buttons"></div>
+            <div class="st-label">文字の大きさ</div>
+            <div class="seg fs-seg" id="fs-buttons" role="group" aria-label="文字の大きさ">
+              <button type="button" data-fs="s">小さめ</button>
+              <button type="button" data-fs="m">ふつう</button>
+              <button type="button" data-fs="l">大きめ</button>
+            </div>
+            <p class="st-note">この2つは端末ごとの設定です。</p>
           </div>
         </div>
-        <div class="row-buttons">
-          <button type="button" class="btn primary" id="sync-save">保存して接続を確かめる</button>
-          <button type="button" class="btn" id="sync-now">今すぐ同期</button>
+
+        <div class="st-card">
+          <h3 class="st-title">ホーム画面に追加</h3>
+          <div class="st-body" id="install-info"></div>
         </div>
-        <div class="sync-info" id="sync-info"></div>
 
-        <h3>ホーム画面に追加</h3>
-        <div id="install-info"></div>
+        <div class="st-card st-wide">
+          <h3 class="st-title">同期（Google スプレッドシート）<span class="st-badge" id="sync-badge"></span></h3>
+          <div class="st-body">
+            <p class="muted">家族の端末すべてに、同じ URL と合言葉を入れます。</p>
+            <div class="form-grid">
+              <label for="sync-url">GAS の URL</label>
+              <input id="sync-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+              <label for="sync-key">合言葉</label>
+              <div class="key-wrap">
+                <input id="sync-key" type="password" autocomplete="off" spellcheck="false">
+                <button type="button" class="btn small" id="sync-key-show">表示</button>
+              </div>
+            </div>
+            <div class="row-buttons">
+              <button type="button" class="btn primary" id="sync-save">保存して接続を確かめる</button>
+              <button type="button" class="btn" id="sync-now">今すぐ同期</button>
+            </div>
+            <div class="sync-info" id="sync-info"></div>
+          </div>
+        </div>
 
-        <h3>この端末のデータ</h3>
-        <p class="muted">同期していれば、消してもスプレッドシートから受け取り直せます。</p>
-        <div class="row-buttons">
-          <button type="button" class="btn" id="btn-clear-sample" hidden></button>
-          <button type="button" class="btn danger" id="btn-clear">この端末の明細をすべて消す</button>
+        <div class="st-card st-wide st-danger">
+          <h3 class="st-title">この端末のデータ</h3>
+          <div class="st-body">
+            <p class="muted">同期していれば、消してもスプレッドシートから受け取り直せます。</p>
+            <div class="row-buttons">
+              <button type="button" class="btn" id="btn-clear-sample" hidden></button>
+              <button type="button" class="btn danger" id="btn-clear">この端末の明細をすべて消す</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

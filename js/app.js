@@ -937,7 +937,16 @@
       if (s.lastError && Sync.state === 'error') lines.push(`<span class="neg">⚠ ${esc(s.lastError)}</span>`);
     }
     box.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
+    box.hidden = !lines.length;
     $('#sync-now').disabled = !Sync.configured();
+    // 見出しの横に、いまの状態を札で出す
+    const badge = $('#sync-badge');
+    if (badge) {
+      const err = Sync.configured() && ((s.lastError && Sync.state === 'error') || BankStore.sync.serverOld);
+      const [text, cls] = !Sync.configured() ? ['未設定', 'off'] : err ? ['⚠ 問題あり', 'err'] : Sync.state === 'offline' ? ['オフライン', 'warn'] : ['同期しています', 'ok'];
+      badge.textContent = text;
+      badge.className = 'st-badge ' + cls;
+    }
   }
 
   function bindSyncSettings() {

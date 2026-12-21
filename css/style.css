@@ -115,7 +115,29 @@ kbd {
 .form-grid input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .key-wrap { display: flex; gap: 6px; }
 .btn.small { min-height: 38px; padding: 4px 12px; font-size: 13px; white-space: nowrap; }
-.sync-info { margin-top: 10px; font-size: 13px; line-height: 1.8; }
+.sync-info { margin-top: 12px; font-size: 13px; line-height: 1.8; background: #f6f7f8; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+
+/* 設定（全般）: 話題ごとに札（カード）に分ける */
+.st-help { margin: 0 0 10px; }
+.st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 1080px; align-items: stretch; }
+.st-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.st-card.st-wide { grid-column: 1 / -1; }
+.st-title {
+  margin: 0; padding: 9px 14px; font-size: 15px; display: flex; align-items: center; gap: 10px;
+  background: #f6f7f8; border-bottom: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--accent);
+}
+.st-danger .st-title { box-shadow: inset 4px 0 0 var(--neg); color: var(--neg); background: #fdf3f3; }
+.st-body { padding: 12px 16px 16px; }
+.st-body > p:first-child { margin-top: 0; }
+.st-body p { margin: 0 0 8px; }
+.st-label { font-size: 13px; font-weight: 700; color: #3d444b; margin: 2px 0 6px; }
+.st-label ~ .st-label { margin-top: 14px; }
+.st-note { font-size: 12px; color: var(--muted); margin: 12px 0 0 !important; }
+.st-badge { margin-left: auto; font-size: 12px; font-weight: 700; border-radius: 10px; padding: 1px 10px; white-space: nowrap; }
+.st-badge.off { background: #eef0f2; color: var(--muted); }
+.st-badge.ok { background: var(--accent-soft); color: var(--accent); }
+.st-badge.warn { background: var(--warn-soft); color: #8a5a00; }
+.st-badge.err { background: #fdecec; color: var(--neg); }
 
 /* ── 画面下のボタン（表示の切替とファンクションキー） ── */
 .fbar {
@@ -582,6 +604,7 @@ tr.rp-cat, tr.rp-item, tr.rp-sum { cursor: pointer; }
   .topbar-right { gap: 10px; font-size: 12px; }
   .sync { padding: 2px 6px; font-size: 11px; }
   .form-grid { grid-template-columns: 1fr; gap: 4px; }
+  .st-grid { grid-template-columns: 1fr; }
   .form-grid input { font-size: 16px; } /* iPhone が拡大しないよう 16px 以上 */
 
   /* 画面下: 上段に表示の切替、下段にタブ */
