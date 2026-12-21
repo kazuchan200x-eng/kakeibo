@@ -228,13 +228,21 @@
     </div>`];
     if (!groups.size) out.push(`<div class="empty">この月の明細はまだありません。${fam ? '' : '右下の ＋ から入力できます。'}</div>`);
     for (const [date, list] of groups) {
-      out.push(`<div class="m-day ${dowClass(date)}">${fmtDate(date)}</div>`);
+      // その日の合計（対象外は数えない）
+      let dIn = 0, dOut = 0;
+      for (const r of list) {
+        if (r.ex) continue;
+        const c = cat(r.t.categoryId);
+        if (c && c.kind === 'income') dIn += r.t.amount; else dOut += r.t.amount;
+      }
+      const sums = (dIn ? `<span class="income">収入 ${yen(dIn)}</span>` : '') + (dOut ? `<span class="out">支出 ${yen(dOut)}</span>` : '');
+      out.push(`<div class="m-group"><div class="m-day ${dowClass(date)}"><span class="d">${fmtDate(date)}</span><span class="m-daysum">${sums}</span></div>`);
       for (const r of list) {
         const t = r.t, c = cat(t.categoryId), i = item(t.itemId);
         const isIncome = c && c.kind === 'income';
-        out.push(`<button type="button" class="m-card ${r.ex ? 'excluded' : ''}" data-id="${t.id}">
+        out.push(`<button type="button" class="m-card ${isIncome ? 'k-income' : 'k-expense'} ${r.ex ? 'excluded' : ''}" data-id="${t.id}">
           <div class="m-left">
-            <div class="m-cat">${fam ? `<span class="who-badge">${esc(t.recorder)}</span>` : ''}${esc(label(c))} <span class="sep">›</span> ${esc(label(i))}</div>
+            <div class="m-cat">${fam ? `<span class="who-badge">${esc(t.recorder)}</span>` : ''}<b>${esc(label(c))}</b> <span class="sep">›</span> ${esc(label(i))}</div>
             <div class="m-memo">${r.ex ? '<span class="tag">対象外</span>' : ''}${!isIncome && t.amount < 0 ? '<span class="tag back">戻り</span>' : ''}${esc(t.memo)}</div>
           </div>
           <div class="m-right">
@@ -243,6 +251,7 @@
           </div>
         </button>`);
       }
+      out.push('</div>');
     }
     $('#mlist').innerHTML = out.join('');
   }

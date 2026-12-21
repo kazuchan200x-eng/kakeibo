@@ -1069,3 +1069,22 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .ms-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ms-actions .btn { min-height: 44px; }
 }
+
+/* ── 入力の一覧（スマホ）: 日ごとに1枚の札、見出しの帯に日の合計 ── */
+@media (max-width: 767px) {
+  .m-group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 10px; }
+  .m-group .m-day {
+    display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px;
+    background: #f6f7f8; border-bottom: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--head-bg);
+  }
+  .m-group .m-day.sun { box-shadow: inset 4px 0 0 var(--sun); }
+  .m-group .m-day.sat { box-shadow: inset 4px 0 0 var(--sat); }
+  .m-daysum { margin-left: auto; display: flex; gap: 10px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .m-daysum .out { color: var(--exp); }
+  .m-group .m-card { border: 0; border-radius: 0; margin: 0; border-bottom: 1px solid var(--rule); padding: 10px 12px 10px 14px; }
+  .m-group .m-card:last-child { border-bottom: 0; }
+  .m-group .m-card.k-expense { box-shadow: inset 4px 0 0 var(--exp); }
+  .m-group .m-card.k-income { box-shadow: inset 4px 0 0 var(--inc); }
+  .m-group .m-card.excluded { box-shadow: inset 4px 0 0 #c4c9ce; }
+  .m-cat b { font-weight: 700; }
+}
