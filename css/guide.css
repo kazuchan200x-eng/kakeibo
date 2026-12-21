@@ -13,6 +13,12 @@ body[data-dev="touch"] .pc { display: none !important; }
 }
 .g-back { color: var(--accent); text-decoration: none; font-weight: 600; padding: 4px 2px; }
 .g-title { color: var(--muted); font-size: 14px; }
+/* 上の帯の「目次」: どこまで読んでも目次へ戻れる */
+.g-toc-link {
+  margin-left: auto; text-decoration: none; font-size: 14px; font-weight: 700; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 18px; padding: 3px 12px;
+}
+.g-toc { scroll-margin-top: 64px; }
 
 .g-main { max-width: 820px; margin: 0 auto; padding: 18px 16px 60px; padding-bottom: max(60px, env(safe-area-inset-bottom)); }
 
@@ -138,7 +144,22 @@ body[data-dev="touch"] .pc { display: none !important; }
   .g-hero h1 { font-size: 19px; }
   .g-figure { grid-template-columns: 1fr; }
   .g-table th { width: auto; white-space: normal; }
-  .g-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 目次は1列の一覧（長い題名も1行に） */
+  .g-toc { grid-template-columns: 1fr; gap: 0; padding: 0 0 4px; }
+  .g-toc-title { margin: 0 0 4px; }
+  .g-toc a { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 10px 14px; font-size: 15px; }
+  .g-toc a:last-child { border-bottom: 0; }
+  .g-toc a::after { content: "›"; margin-left: auto; color: var(--muted); font-size: 18px; }
+  .g-toc a b { width: 26px; height: 26px; font-size: 13px; background: var(--accent); color: #fff; }
+  .g-device button { flex: 1; font-weight: 600; }
+  .g-device > span { width: 100%; }
+  /* 表は「見出し → 説明」を縦に積む */
+  .g-table:not(.keys), .g-table:not(.keys) tbody, .g-table:not(.keys) tr, .g-table:not(.keys) th, .g-table:not(.keys) td { display: block; width: auto; }
+  .g-table:not(.keys) th { border-right: 0; border-bottom: 0; padding: 6px 10px 2px; font-size: 13px; color: var(--accent); }
+  .g-table:not(.keys) td { padding: 2px 10px 8px; background: #f6f7f8; }
+  .g-table:not(.keys) tr { border-bottom: 1px solid var(--line); }
+  .g-table:not(.keys) tr:last-child { border-bottom: 0; }
+  .g-table:not(.keys) th.sub { color: var(--head-fg); padding: 6px 10px; }
   .g-sec { padding: 0 14px 16px; }
   .g-sec h2 { margin: 0 -14px 12px; padding: 9px 12px; font-size: 17px; }
 }
