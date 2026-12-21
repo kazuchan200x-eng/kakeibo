@@ -1018,7 +1018,7 @@
   }
 
   // 分類設定画面（master-screen.js）から使う道具
-  window.App = { modal, toast, esc, digitOf, isNarrow, me, refresh: () => { refreshEntryLabels(); render(); }, showScreen, parseDateInput, fmtDate, dowClass };
+  window.App = { modal, toast, esc, digitOf, isNarrow, me, stripMemoDate, refresh: () => { refreshEntryLabels(); render(); }, showScreen, parseDateInput, fmtDate, dowClass };
 
   init();
 })();

@@ -278,10 +278,10 @@ const BankScreen = (() => {
   }
 
   async function editMemo(t) {
-    // 同じ摘要・店名に前に書いた備考を候補にする（新しい順に6つまで）
+    // 同じ摘要・店名に前に書いた備考を候補にする（新しい順に6つまで。頭の日付は外し、同じものは1つに）
     const sug = [...new Set(BankStore.ofAccount(BankStore.accOf(t).id)
       .filter((x) => x.id !== t.id && x.memo && BankImport.norm(x.text) === BankImport.norm(t.text))
-      .sort((a, b) => (a.date < b.date ? 1 : -1)).map((x) => x.memo))].slice(0, 6);
+      .sort((a, b) => (a.date < b.date ? 1 : -1)).map((x) => App.stripMemoDate(String(x.memo).trim())).filter(Boolean))].slice(0, 6);
     const pr = App.modal(`<h3>備考を書く</h3>
       ${linkSrc(t.dir === 'in' ? '入金' : '出金', `${md(t.date)} ${esc(t.text)}`, t.amount).replace('bk-link-src', `bk-link-src ${t.dir === 'in' ? 'is-in' : ''}`)}
       <p class="bk-link-label">備考</p>
