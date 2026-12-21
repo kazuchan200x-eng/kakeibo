@@ -1150,3 +1150,21 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .modal[data-keys="1"] .modal-buttons .btn.k-income { box-shadow: inset 0 3px 0 var(--inc); }
   .modal[data-keys="1"] .modal-buttons .btn b { font-size: 18px; margin: 0; }
 }
+
+/* 口座の手入力: 入金・出金は色の付いた切り替え、金額は大きく右寄せ */
+.bk-dir { display: flex; }
+.bk-dir button { flex: 1; justify-content: center; font-weight: 700; padding: 7px 0; }
+.bk-dir button[data-dir="out"].on { background: var(--exp); border-color: var(--exp); color: #fff; }
+.bk-dir button[data-dir="in"].on { background: var(--inc); border-color: var(--inc); color: #fff; }
+.bk-amt { display: flex; align-items: baseline; gap: 6px; }
+.bk-amt input { flex: 1; text-align: right; font-size: 20px !important; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bk-amt span { color: var(--muted); }
+.bk-manual.is-out .bk-amt input { color: var(--exp); }
+.bk-manual.is-in .bk-amt input { color: var(--inc); }
+@media (max-width: 767px) {
+  .bk-manual { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; grid-template-columns: 84px minmax(0, 1fr); gap: 8px 10px; margin: 0 0 10px; }
+  .bk-manual label { font-weight: 700; color: #3d444b; font-size: 13px; }
+  .bk-manual .bk-in { width: 100%; min-height: 42px; font-size: 16px; }
+  .bk-manual .bk-dir button { min-height: 42px; }
+  .bk-manual-note { font-size: 12px; background: #e9edf0; border-radius: 6px; padding: 6px 10px; color: #3d444b !important; }
+}

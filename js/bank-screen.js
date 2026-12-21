@@ -376,16 +376,27 @@ const BankScreen = (() => {
     if (!canEdit(acc)) return;
     const isCard = acc.kind === 'card';
     const dflt = B.month === thisMonth ? `${today.getMonth() + 1}/${today.getDate()}` : `${Number(B.month.slice(5))}/1`;
-    const v = await App.modal(`<h3>${esc(acc.name)} に手で入れる</h3>
-      <div class="form-grid bk-form">
+    const pr = App.modal(`<h3>${esc(acc.name)} に手で入れる</h3>
+      <div class="form-grid bk-form bk-manual is-out" id="mi-form">
         ${isCard ? `<label>支払いの月</label><input id="mi-pay" class="bk-in" value="${B.month.replace('-', '/')}" placeholder="2027/01">` : ''}
         <label>${isCard ? '利用日' : '日付'}</label><input id="mi-date" class="bk-in" value="${dflt}" placeholder="12/17">
-        ${isCard ? '' : '<label>入金・出金</label><select id="mi-dir" class="bk-in"><option value="out">出金</option><option value="in">入金</option></select>'}
-        <label>金額</label><input id="mi-amt" class="bk-in" inputmode="numeric">
+        ${isCard ? '' : `<label>入金・出金</label><div class="seg bk-dir" role="group" aria-label="入金・出金">
+          <button type="button" data-dir="out" class="on">出金</button><button type="button" data-dir="in">入金</button></div>
+          <input type="hidden" id="mi-dir" value="out">`}
+        <label>金額</label><div class="bk-amt"><input id="mi-amt" class="bk-in" inputmode="numeric" placeholder="0"><span>円</span></div>
         <label>${isCard ? '店名' : '摘要'}</label><input id="mi-text" class="bk-in" maxlength="40">
         <label>備考</label><input id="mi-memo" class="bk-in" maxlength="60">
-      </div><p class="muted">分類は、入れたあとに付けます（同じ${isCard ? '店名' : '摘要'}の分類を覚えていれば自動で入ります）。</p>`,
+      </div><p class="muted bk-manual-note">分類は、入れたあとに付けます（同じ${isCard ? '店名' : '摘要'}の分類を覚えていれば自動で入ります）。</p>`,
     [{ label: '入れる', value: true }, { label: 'やめる', value: false }]);
+    // 入金・出金の切り替え（ボタンを押すと隠し欄に入れ、金額の色も変える）
+    const form = document.getElementById('mi-form');
+    form.querySelectorAll('[data-dir]').forEach((b) => b.addEventListener('click', () => {
+      form.querySelectorAll('[data-dir]').forEach((x) => x.classList.toggle('on', x === b));
+      document.getElementById('mi-dir').value = b.dataset.dir;
+      form.classList.toggle('is-in', b.dataset.dir === 'in');
+      form.classList.toggle('is-out', b.dataset.dir === 'out');
+    }));
+    const v = await pr;
     if (!v) return focusTable();
     const g = (id) => (document.getElementById(id) || {}).value || '';
     const base = isCard ? g('mi-pay').replace(/\D+/g, '-') : B.month;
