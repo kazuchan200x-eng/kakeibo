@@ -638,6 +638,7 @@
   function renderSheet() {
     $('#sh-title').textContent = SH.id ? '明細を修正' : '明細を追加';
     $('#sh-del').style.visibility = SH.id ? 'visible' : 'hidden';
+    $('#sheet .sheet-panel').classList.toggle('editing', !!SH.id);
     $('#sh-dtext').textContent = fmtDate(SH.date);
     $('#sh-dtext').className = dowClass(SH.date);
     $('#sh-date').value = SH.date;
@@ -657,7 +658,7 @@
         `<button type="button" class="pick ${x.id === SH.catId ? 'on' : ''} ${x.kind === 'income' ? 'income' : ''}" data-cat="${x.id}"><b>${x.no}</b><span>${esc(x.name)}</span></button>`).join('') + '</div>';
     } else if (SH.step === 'item') {
       body.innerHTML = `<div class="sh-label">${esc(label(c))} の内訳を選ぶ</div><div class="pick-grid">` + itemsOf(c).map((x) =>
-        `<button type="button" class="pick ${x.id === SH.itemId ? 'on' : ''}" data-item="${x.id}"><b>${x.no}</b><span>${esc(x.name)}</span>${x.excluded ? '<em class="tag">対象外</em>' : ''}</button>`).join('') + '</div>';
+        `<button type="button" class="pick ${x.id === SH.itemId ? 'on' : ''} ${c && c.kind === 'income' ? 'income' : ''}" data-item="${x.id}"><b>${x.no}</b><span>${esc(x.name)}</span>${x.excluded ? '<em class="tag">対象外</em>' : ''}</button>`).join('') + '</div>';
     } else {
       const isIncome = c && c.kind === 'income';
       const kindLabel = isIncome ? (SH.neg ? '収入のマイナス' : '収入') : (SH.neg ? '戻り（財布に戻ったお金）' : '支出');
