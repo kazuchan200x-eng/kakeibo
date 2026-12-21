@@ -313,13 +313,20 @@
 
   // ───────── 備考の候補 ─────────
   /** 自分が同じ分類・内訳で使った備考を、よく使った順（同じ回数なら新しい順）に。typed があればそれを含むものだけ */
+  /** 備考の頭に付いた日付（11/1、１１／１、11月1日 など）を外す。候補に出すときだけ使う */
+  function stripMemoDate(memo) {
+    const n = memo.normalize('NFKC'); // 全角の数字・／・空白は1文字ずつ半角になるので、長さはそのまま
+    // 日付のすぐあとがひらがなのとき（「1/2の分」など）は、日付ではなく文の一部なので外さない
+    const m = /^\s*\d{1,2}(?:\/|月)\d{1,2}日?(?:\([^)]*\))?[\s、,:：・]*(?![\u3041-\u309f])/.exec(n);
+    return m ? memo.slice(m[0].length).trim() : memo;
+  }
   function memoCandidates(catId, itemId, typed, limit = 8) {
     if (!catId || !itemId || !me()) return [];
     const q = String(typed || '').trim().toLowerCase();
     const m = new Map();
     for (const t of Store.all()) {
       if (t.recorder !== me() || t.categoryId !== catId || t.itemId !== itemId) continue;
-      const memo = String(t.memo || '').trim();
+      const memo = stripMemoDate(String(t.memo || '').trim());
       if (!memo) continue;
       const x = m.get(memo) || { memo, n: 0, last: '' };
       x.n++;
