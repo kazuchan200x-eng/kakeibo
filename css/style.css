@@ -1299,3 +1299,9 @@ tr.rp-memo td.memo:hover { background: var(--warn-soft); }
   .rp-detail td.c br { display: none; }
   .rp-detail td.c small::before { content: ' › '; }
 }
+
+/* 分けるルール（2026-12-22） */
+.bk-split-learn { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 10px 0 0; padding: 8px 10px; background: var(--accent-soft); border-radius: var(--radius); font-size: 14px; font-weight: 600; }
+.bk-split-learn small { flex-basis: 100%; font-weight: 400; }
+.bk-rule-split { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.bk-rule-split .bk-in.num { width: 90px; }

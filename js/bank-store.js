@@ -188,14 +188,17 @@ const BankStore = (() => {
   /** 分類が付いていない行に、ルールで分類を入れる。入れた件数を返す */
   function autoClassify(list) {
     const patches = [];
+    let n = 0;
     for (const t of list || all()) {
-      if (t.categoryId || t.parentId) continue;
+      if (t.categoryId || t.parentId || t.split) continue;
       if (t.account.startsWith('bank:') && t.billKey) continue; // カードの引き落とし（中身はカードの明細）
       const r = ruleFor(t, accOf(t));
-      if (r) patches.push({ id: t.id, patch: { categoryId: r.categoryId, itemId: r.itemId, auto: true } });
+      if (!r) continue;
+      if (r.split) { if (splitByRule(t, r)) n++; continue; }
+      patches.push({ id: t.id, patch: { categoryId: r.categoryId, itemId: r.itemId, auto: true } });
     }
     updateMany(patches);
-    return patches.length;
+    return patches.length + n;
   }
   /** 手で分類を付けたときに覚える（同じ口座・同じ摘要・同じ向き） */
   function learn(t, categoryId, itemId) {
@@ -204,7 +207,7 @@ const BankStore = (() => {
     const acc = accOf(t);
     const accountId = acc ? acc.id : '';
     const cur = conf.rules.find((r) => r.type === 'exact' && r.text === text && r.account === accountId && r.dir === t.dir);
-    if (cur) { if (cur.categoryId === categoryId && cur.itemId === itemId) return; cur.categoryId = categoryId; cur.itemId = itemId; }
+    if (cur) { if (!cur.split && cur.categoryId === categoryId && cur.itemId === itemId) return; cur.categoryId = categoryId; cur.itemId = itemId; delete cur.split; }
     else conf.rules.push({ id: 'r-' + Store.newId(), type: 'exact', text, categoryId, itemId, dir: t.dir, owner: acc ? acc.owner : '', until: '', account: accountId, learned: true });
     saveConf();
   }
@@ -223,6 +226,56 @@ const BankStore = (() => {
     update(t.id, { split: true, categoryId: '', itemId: '', auto: false });
   }
   const partsOf = (t) => all().filter((x) => x.parentId === t.id);
+
+  // ───────── 分けるルール ─────────
+  // 例: 管理費 40,740 ＋ 駐車場 20,000 ＋ 残り（水道。0円の月は作らない）。
+  // rule.split = { parts: [{ categoryId, itemId, amount, memo }], rest: { categoryId, itemId, memo } }
+  const splitFixed = (r) => r.split.parts.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  /** ルールの分け方で、この金額を分けた形。決まった額の合計に足りなければ null */
+  function splitPlan(r, amount) {
+    const rest = amount - splitFixed(r);
+    if (rest < 0) return null;
+    const parts = r.split.parts.filter((p) => Number(p.amount) > 0).map((p) => ({ ...p, amount: Number(p.amount) }));
+    if (rest > 0) parts.push({ ...r.split.rest, amount: rest });
+    return parts;
+  }
+  function splitByRule(t, r) {
+    const parts = splitPlan(r, t.amount);
+    if (!parts) return false;
+    split(t, parts);
+    update(t.id, { auto: true });
+    return true;
+  }
+  /** 分けるルールに当たるのに、金額が決まった額の合計より少ない行なら、そのルールを返す（画面で ⚠ を出す） */
+  function splitShort(t) {
+    if (t.categoryId || t.parentId || t.split || t.billKey) return null;
+    const r = ruleFor(t, accOf(t));
+    return r && r.split && t.amount < splitFixed(r) ? r : null;
+  }
+  /** 手で分けたときに、その分け方を覚える。parts の最後の行が「毎回の残り」になる */
+  function learnSplit(t, parts) {
+    const text = norm(t.text);
+    if (!text || parts.length < 2) return;
+    const acc = accOf(t);
+    const accountId = acc ? acc.id : '';
+    const pick = (p) => ({ categoryId: p.categoryId, itemId: p.itemId, memo: p.memo || '' });
+    const sp = { parts: parts.slice(0, -1).map((p) => ({ ...pick(p), amount: Number(p.amount) || 0 })), rest: pick(parts[parts.length - 1]) };
+    const cur = conf.rules.find((r) => r.type === 'exact' && r.text === text && r.account === accountId && r.dir === t.dir);
+    if (cur) { cur.categoryId = ''; cur.itemId = ''; cur.split = sp; }
+    else conf.rules.push({ id: 'r-' + Store.newId(), type: 'exact', text, categoryId: '', itemId: '', dir: t.dir, owner: acc ? acc.owner : '', until: '', account: accountId, learned: true, split: sp });
+    saveConf();
+  }
+  /** 分けるルールの決まった額を直す。amounts は parts と同じ順 */
+  function setSplitAmounts(id, amounts) {
+    const r = conf.rules.find((x) => x.id === id);
+    if (!r || !r.split) return false;
+    let changedAny = false;
+    r.split.parts.forEach((p, i) => { const v = Number(amounts[i]); if (Number.isFinite(v) && v >= 0 && v !== p.amount) { p.amount = v; changedAny = true; } });
+    if (changedAny) saveConf();
+    return changedAny;
+  }
+  /** この行と同じ口座・同じ摘要で、まだ分けていない・分類のない行 */
+  const sameTextUnsplit = (t) => sameText(t).filter((x) => !x.split);
 
   // ───────── 残高 ─────────
   /** 口座の明細を古い順に並べ、残高を付ける */
@@ -413,6 +466,7 @@ const BankStore = (() => {
     accounts, account, accOf, all, ofAccount, get: find, addMany, update, updateMany,
     bills, billKeyOf, matchAll, link, unlink,
     ruleFor, autoClassify, learn, sameText, split, partsOf,
+    splitPlan, splitByRule, splitShort, learnSplit, setSplitAmounts, sameTextUnsplit,
     ledger, reportTxs, importParsed, guessAccount,
     setAccount, addAccount, removeRule, setMemo, removeImport, imports,
     memo: (ym) => (conf.memos || {})[ym] || '',

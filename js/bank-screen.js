@@ -184,12 +184,13 @@ const BankScreen = (() => {
     if (r.kind === 'bank') {
       let c;
       if (r.bill) c = `<span class="bk-card">▼ ${esc(r.card ? r.card.name : 'カード')}（${r.bill.lines.length}件${r.bill.total !== t.amount ? `・<span class="neg">差 ${yen(t.amount - r.bill.total)}</span>` : ''}）</span>`;
-      else if (t.split) c = `<span class="bk-card">▼ 分けた（${r.parts.length}件）</span>`;
+      else if (t.split) c = `<span class="bk-card">▼ 分けた（${r.parts.length}件）</span>${t.auto ? '<i class="tag">自動</i>' : ''}`;
       else c = catLabel(t) + (r.card ? `<i class="tag card">${esc(r.card.name)}・明細なし</i>` : '');
       const uncat = !t.categoryId && !r.bill && !t.split;
+      const short = uncat && BankStore.splitShort(t) ? '<small class="neg" title="分けるルールの決まった額の合計より少ないので、自動では分けていません（口座の設定で額を直せます）">⚠ 決まった額より少ない</small>' : '';
       return `<div class="${cls} ${uncat ? 'uncat' : ''} ${r.bill || t.split ? 'group' : ''}" data-i="${i}">
         <span class="${App.dowClass(t.date)}">${App.fmtDate(t.date)}</span><span class="bk-c">${c}</span>
-        <span class="bk-text" title="${esc(t.text)}">${esc(t.text)}${t.memo ? `<small>${esc(t.memo)}</small>` : ''}</span>
+        <span class="bk-text" title="${esc(t.text)}">${esc(t.text)}${t.memo ? `<small>${esc(t.memo)}</small>` : ''}${short}</span>
         <span class="num income">${t.dir === 'in' ? yen(t.amount) : ''}</span><span class="num">${t.dir === 'out' ? yen(t.amount) : ''}</span>
         <span class="num ${r.bal < 0 ? 'neg' : ''}">${yen(r.bal)}</span></div>`;
     }
@@ -339,7 +340,15 @@ const BankScreen = (() => {
   /** 1行をいくつかの分類に分ける（例: au PAY の引き落とし → 携帯・電気・ガス） */
   async function splitRow(t) {
     const cur = BankStore.partsOf(t);
+    const hit = BankStore.ruleFor(t, BankStore.accOf(t));
+    const rule = hit && hit.split ? hit : null;
+    let learnOn = !!rule;
     let parts = cur.length ? cur.map((p) => ({ categoryId: p.categoryId, itemId: p.itemId, amount: p.amount, memo: p.memo })) : [];
+    if (!parts.length && rule) {
+      // 分けるルールがあれば、その分け方を初めの形にする（残りの行は最後）
+      const rest = t.amount - rule.split.parts.reduce((a, p) => a + (Number(p.amount) || 0), 0);
+      parts = [...rule.split.parts.map((p) => ({ ...p })), { ...rule.split.rest, amount: Math.max(0, rest) }];
+    }
     if (!parts.length) {
       // 前の月に同じ摘要を分けていれば、その分け方（内訳だけ）を初めの形にする
       const prev = BankStore.ofAccount(BankStore.accOf(t).id).filter((x) => x.split && x.id !== t.id && x.date < t.date && BankImport.norm(x.text) === BankImport.norm(t.text))
@@ -357,7 +366,9 @@ const BankScreen = (() => {
       const pr = App.modal(`<h3>分ける</h3><p class="muted bk-split-src">${md(t.date)} ${esc(t.text)}</p>
         <div class="bk-split-sum"><div><span>元の金額</span><b>${yen(t.amount)}</b></div><div><span>分けた合計</span><b id="bk-split-total">${yen(sum)}</b></div>
           <div class="rest ${rest ? 'ng' : 'ok'}" id="bk-split-restbox"><span>残り</span><b id="bk-split-rest">${yen(rest)}</b></div></div>
-        <div class="bk-split">${list || '<p class="muted">「＋ 分類を足す」で行を足してください。</p>'}</div>`,
+        <div class="bk-split">${list || '<p class="muted">「＋ 分類を足す」で行を足してください。</p>'}</div>
+        <label class="bk-split-learn"><input type="checkbox" id="bk-split-learn" ${learnOn ? 'checked' : ''}> 次から同じ分け方にする
+          <small class="muted">最後の行は毎回の残り（0円の月は作らない）。ほかの行は決まった額です。</small></label>`,
       [{ label: '保存', value: 'save' }, { label: '＋ 分類を足す', value: 'add' },
         ...(parts.length ? [{ label: '最後の行を消す', value: 'pop' }] : []), ...(cur.length ? [{ label: '分けるのをやめる', value: 'clear', cls: 'danger' }] : []), { label: 'やめる', value: false }]);
       // 金額を打つと、合計と残りをその場で計算し直す
@@ -371,6 +382,8 @@ const BankScreen = (() => {
       const v = await pr;
       document.querySelectorAll('#modal-body [data-k]').forEach((el) => { parts[Number(el.dataset.k)].amount = Number(el.value.replace(/[^\d-]/g, '')) || 0; });
       document.querySelectorAll('#modal-body [data-m]').forEach((el) => { parts[Number(el.dataset.m)].memo = el.value.trim(); });
+      const learnEl = document.getElementById('bk-split-learn');
+      if (learnEl) learnOn = learnEl.checked;
       if (!v) break;
       if (v === 'add') {
         const p = await pickCategory('分ける: 分類を選ぶ');
@@ -387,13 +400,29 @@ const BankScreen = (() => {
         const s = parts.reduce((a, p) => a + (Number(p.amount) || 0), 0);
         if (parts.length < 2) { App.toast('2つ以上に分けてください'); continue; }
         if (s !== t.amount) { App.toast(`合計（${yen(s)}円）が、元の金額（${yen(t.amount)}円）と合いません`); continue; }
-        BankStore.split(t, parts);
-        App.toast('分けました');
+        BankStore.split(t, parts.filter((p) => Number(p.amount)));
+        if (learnOn) BankStore.learnSplit(t, parts);
+        else if (rule && rule.learned) BankStore.removeRule(rule.id); // 印を外したら、分けるルールを忘れる
+        App.toast(learnOn ? '分けました。次から同じ分け方で自動で分けます' : '分けました');
+        if (learnOn) await applySplitRule(t);
         break;
       }
     }
     render();
     focusTable();
+  }
+
+  /** 覚えた分けるルールを、同じ摘要でまだ分けていない行にも当てはめる */
+  async function applySplitRule(t) {
+    const same = BankStore.sameTextUnsplit(t);
+    if (!same.length) return;
+    const ok = await App.modal(`<p>同じ摘要「${esc(t.text)}」で、分けていない明細が <b>${same.length}件</b> あります。同じ分け方（決まった額＋残り）で分けますか？</p>`,
+      [{ label: '分ける', value: true }, { label: '分けない', value: false }]);
+    if (!ok) return;
+    const r = BankStore.ruleFor(t, BankStore.accOf(t));
+    let n = 0;
+    for (const x of same) if (BankStore.splitByRule(x, r)) n++;
+    App.toast(`${n}件を分けました${same.length - n ? `（${same.length - n}件は決まった額より少ないので、分けていません）` : ''}`);
   }
 
   // ───────── 手入力 ─────────
@@ -607,7 +636,11 @@ const BankScreen = (() => {
       <td class="bk-set-hide"><label><input type="checkbox" data-f="hidden" ${a.hidden ? 'checked' : ''}> 使わない</label></td></tr>`;
     const imps = BankStore.imports().filter((x) => x.owner === me()).slice(0, 30);
     const learned = BankStore.conf.rules.filter((r) => r.learned && r.owner === me());
-    const ruleLabel = (r) => { const f = itemOf(r.itemId); return f ? `${f.c.no} ${f.c.name} / ${f.i.name}` : '?'; };
+    const itemName = (id) => { const f = itemOf(id); return f ? `${f.c.no} ${f.c.name} / ${f.i.name}` : '?'; };
+    const ruleLabel = (r) => (r.split
+      ? `<div class="bk-rule-split">${r.split.parts.map((p, k) => `<span>${esc(itemName(p.itemId))} <input class="bk-in num small" data-split-rule="${esc(r.id)}" data-k="${k}" value="${p.amount}" inputmode="numeric">円</span>`).join('')}
+        <span>＋ ${esc(itemName(r.split.rest.itemId))}（残り）</span></div>`
+      : esc(itemName(r.itemId)));
     const cards = mine.filter((a) => a.kind === 'card');
     const card = (title, count, body, extra = '') => `<div class="st-card ${extra}"><h3 class="st-title">${title}${count != null ? `<span class="st-count">${count}件</span>` : ''}</h3><div class="st-body">${body}</div></div>`;
     const table = (html) => `<div class="bk-set-wrap"><table class="bk-set">${html}</table></div>`;
@@ -630,7 +663,7 @@ const BankScreen = (() => {
   }).join('')}`) : '<p class="muted">まだありません。</p>')}
       ${card('覚えた分類（自動分類のルール）', learned.length, learned.length ? table(`<tr><th>口座・カード</th><th>摘要・店名</th><th>入出金</th><th>分類</th><th></th></tr>${learned.map((r) => {
     const a = BankStore.account(r.account);
-    return `<tr><td data-label="口座・カード">${esc(a ? a.name : '')}</td><td data-label="摘要・店名">${esc(r.text)}</td><td data-label="入出金">${r.dir === 'in' ? '<span class="income">入金</span>' : '<span class="bk-out">出金</span>'}</td><td data-label="分類">${esc(ruleLabel(r))}</td>
+    return `<tr><td data-label="口座・カード">${esc(a ? a.name : '')}</td><td data-label="摘要・店名">${esc(r.text)}</td><td data-label="入出金">${r.dir === 'in' ? '<span class="income">入金</span>' : '<span class="bk-out">出金</span>'}</td><td data-label="分類">${ruleLabel(r)}</td>
           <td><button type="button" class="btn small" data-rule="${esc(r.id)}">忘れる</button></td></tr>`;
   }).join('')}`) : '<p class="muted">まだありません。口座の画面で分類を付けると、ここに覚えます。</p>')}
     </div>`;
@@ -653,8 +686,21 @@ const BankScreen = (() => {
       BankStore.setAccount(tr.dataset.id, patch);
       n++;
     });
+    // 分けるルールの決まった額
+    const byRule = {};
+    document.querySelectorAll('[data-split-rule]').forEach((el) => { (byRule[el.dataset.splitRule] = byRule[el.dataset.splitRule] || [])[Number(el.dataset.k)] = Number(el.value.normalize('NFKC').replace(/[^\d]/g, '')) || 0; });
+    let resplit = 0;
+    for (const [id, amounts] of Object.entries(byRule)) {
+      if (!BankStore.setSplitAmounts(id, amounts)) continue;
+      // 額を直したので、足りずに分けていなかった行をもう一度見る
+      const r = BankStore.conf.rules.find((x) => x.id === id);
+      for (const t of BankStore.all()) {
+        if (t.categoryId || t.parentId || t.split || t.billKey) continue;
+        if (BankStore.ruleFor(t, BankStore.accOf(t)) === r && BankStore.splitByRule(t, r)) resplit++;
+      }
+    }
     const m = BankStore.matchAll();
-    App.toast(`保存しました${m ? `（カードの請求 ${m}件 を結びつけました）` : ''}`);
+    App.toast(`保存しました${m ? `（カードの請求 ${m}件 を結びつけました）` : ''}${resplit ? `（${resplit}件を分けるルールで分けました）` : ''}`);
     render();
   }
 
